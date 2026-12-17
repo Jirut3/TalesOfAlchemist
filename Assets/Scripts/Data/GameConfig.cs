@@ -7,6 +7,24 @@ public class GameConfig : ScriptableObject
 {
     public string shopName = "ร้านยาหม้อทองคำ";
 
+    [Header("หน้าเมนูหลัก")]
+    public string gameTitle = "Tales of Alchemist";
+    public Sprite menuBackground;
+    public Sprite titleRibbon;
+
+    [Header("ธีม UI (ใช้ทั้งเกม เว้นว่างได้ จะใช้สีแทน)")]
+    public Sprite menuButton;       // ปุ่มปกติ
+    public Sprite buttonHover;      // ปุ่มตอนเอาเมาส์ชี้
+    public Sprite buttonPressed;    // ปุ่มตอนกด
+    public Sprite panelFrame;       // กรอบแผงต่าง ๆ (กล่องบทพูด แผงตัวเลือก)
+    public Sprite coinIcon;         // ไอคอนข้างคะแนน
+
+    // ผู้ช่วยประจำร้านที่อธิบายวิธีเล่น
+    public string guideName = "โกโก้";
+    public Sprite guidePortrait;
+    [TextArea(2, 4)]
+    public List<string> howToPlayLines = new List<string>();
+
     [Header("ลูกค้า (เข้าร้านตามลำดับในรายการ)")]
     public List<CustomerData> customers = new List<CustomerData>();
 

@@ -9,21 +9,8 @@ public class RecipeBook : MonoBehaviour
 
     public void Build(Transform canvas, GameConfig config)
     {
-        // พื้นมืดเต็มจอ คลิกแล้วปิดตำรา
-        Button dim = UIBuilder.CreateButton(canvas, "", UIColors.Dim, 0, Close);
-        RectTransform dimRect = dim.GetComponent<RectTransform>();
-        dimRect.anchorMin = Vector2.zero;
-        dimRect.anchorMax = Vector2.one;
-        dimRect.offsetMin = Vector2.zero;
-        dimRect.offsetMax = Vector2.zero;
-        root = dim.gameObject;
-        root.name = "RecipeBook";
-
-        // หน้ากระดาษ (รับการคลิกไว้ ไม่ให้ทะลุไปปิดตำรา)
-        RectTransform page = UIBuilder.CreatePanel(root.transform, "Page", UIColors.Parchment, new Vector2(0.10f, 0.06f), new Vector2(0.90f, 0.94f));
-        Image pageImage = page.GetComponent<Image>();
-        UIBuilder.SetSprite(pageImage, config.recipeBookPage, UIColors.Parchment);
-        pageImage.raycastTarget = true;
+        RectTransform page = UIBuilder.CreatePopup(canvas, "RecipeBook", config.recipeBookPage, new Vector2(0.10f, 0.06f), new Vector2(0.90f, 0.94f), Close);
+        root = page.parent.gameObject;
 
         RectTransform list = UIBuilder.CreateListPanel(page, "Recipes", Color.clear, new Vector2(0.06f, 0.08f), new Vector2(0.94f, 0.92f));
 
@@ -36,7 +23,7 @@ public class RecipeBook : MonoBehaviour
             if (recipe != null) CreateRecipeRow(list, recipe);
         }
 
-        CreateCloseButton(page, config.closeIcon);
+        UIBuilder.CreateCloseButton(page, config.closeIcon, Close);
         Close();
     }
 
@@ -88,24 +75,6 @@ public class RecipeBook : MonoBehaviour
         LayoutElement layout = text.gameObject.AddComponent<LayoutElement>();
         layout.minWidth = 36;
         layout.preferredWidth = 36;
-    }
-
-    void CreateCloseButton(Transform page, Sprite closeIcon)
-    {
-        Button close = UIBuilder.CreateButton(page, closeIcon != null ? "" : "X", UIColors.Back, 0, Close);
-        RectTransform rect = close.GetComponent<RectTransform>();
-        rect.anchorMin = new Vector2(1, 1);
-        rect.anchorMax = new Vector2(1, 1);
-        rect.pivot = new Vector2(1, 1);
-        rect.sizeDelta = new Vector2(80, 80);
-        rect.anchoredPosition = new Vector2(-25, -25);
-
-        if (closeIcon != null)
-        {
-            close.image.sprite = closeIcon;
-            close.image.color = Color.white;
-            close.image.preserveAspect = true;
-        }
     }
 
     public void Open()

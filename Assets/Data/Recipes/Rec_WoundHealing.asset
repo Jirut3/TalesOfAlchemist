@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Rec_WoundHealing
   m_EditorClassIdentifier: Assembly-CSharp::RecipeData
   potionName: "\u0E22\u0E32\u0E2A\u0E21\u0E32\u0E19\u0E41\u0E1C\u0E25"
-  potionIcon: {fileID: 4452704437510250452, guid: 61b29d2f3b3f7854c96cef0ba5c61dd3, type: 3}
+  potionIcon: {fileID: 21300000, guid: 61b29d2f3b3f7854c96cef0ba5c61dd3, type: 3}
   ingredients:
   - {fileID: 11400000, guid: ac9d47a247750c94ca7e0c647c07d5ba, type: 2}
   - {fileID: 11400000, guid: 35a7d234818c48240985d78d5bd8f247, type: 2}

@@ -19,6 +19,9 @@ public static class SampleDataCreator
     [MenuItem("Tools/Tales of Alchemist/Create Sample Data")]
     public static void CreateSampleData()
     {
+        // ให้ภาพทุกไฟล์เป็น Sprite แบบภาพเดียวก่อน ไม่งั้นจะได้แค่ชิ้นส่วนของภาพ
+        ArtImportSettings.FixAll();
+
         CreateFolder("Assets/Data", "Ingredients");
         CreateFolder("Assets/Data", "Recipes");
         CreateFolder("Assets/Data", "Customers");
@@ -72,6 +75,27 @@ public static class SampleDataCreator
         // ---------- GameConfig ----------
         GameConfig config = LoadOrCreate<GameConfig>(ConfigPath);
         config.shopName = "ร้านยาหม้อทองคำ";
+
+        // ---------- หน้าเมนูหลัก ----------
+        config.gameTitle = "Tales of Alchemist";
+        config.menuBackground = LoadSprite(ArtFolder + "Menu.jpeg", config.menuBackground);
+        config.titleRibbon = LoadSprite(SpriteFolder + "UI/UI_Ribbon.png", config.titleRibbon);
+        config.menuButton = LoadSprite(SpriteFolder + "UI/UI_Button.png", config.menuButton);
+        config.buttonHover = LoadSprite(SpriteFolder + "UI/UI_ButtonHover.png", config.buttonHover);
+        config.buttonPressed = LoadSprite(SpriteFolder + "UI/UI_ButtonPressed.png", config.buttonPressed);
+        config.panelFrame = LoadSprite(SpriteFolder + "UI/UI_ButtonPressed.png", config.panelFrame);
+        config.coinIcon = LoadSprite(SpriteFolder + "Props/Prop_Coin.png", config.coinIcon);
+        config.guideName = "โกโก้";
+        config.guidePortrait = LoadSprite(SpriteFolder + "Characters/Cat_Wave.png", config.guidePortrait);
+        config.howToPlayLines = new List<string>
+        {
+            "สวัสดี! ฉันชื่อโกโก้ เป็นแมวประจำร้านนี้เอง มาดูวิธีเปิดร้านกันเถอะ",
+            "1. ฟังลูกค้าเล่าอาการ คลิกที่กล่องข้อความเพื่ออ่านต่อ",
+            "2. เลือกคำถามเพื่อถามรายละเอียด คำตอบของลูกค้าจะใบ้ว่าควรใช้วัตถุดิบอะไร",
+            "3. เลือกวัตถุดิบ 2 อย่างแล้วกดปรุงยา ถ้าจำสูตรไม่ได้ เปิดตำรายาดูได้เลย",
+            "4. ยื่นยาให้ลูกค้า ถ้ายาตรงกับอาการจะได้คะแนน",
+            "5. ช่วยลูกค้าให้ครบทุกคน คะแนนรวมจะตัดสินว่าร้านของเราจะเป็นยังไงต่อไป"
+        };
         config.customers = new List<CustomerData> { lia, bua };
         // เรียงวัตถุดิบสลับกัน ไม่ให้ตัวที่อยู่สูตรเดียวกันติดกัน
         config.ingredients = new List<IngredientData> { fireRoot, moonHerb, silverSap, dawnFlower, lotusDew, shadowShroom };
@@ -218,10 +242,14 @@ public static class SampleDataCreator
         bua.title = "แม่ค้าขนมในตลาด";
         bua.placeholderColor = new Color(0.85f, 0.55f, 0.60f);
         bua.scoreIfCorrect = 10;
+        bua.portrait = LoadSprite(SpriteFolder + "Characters/Bua_Talking.png", bua.portrait);
+        bua.happyPortrait = LoadSprite(SpriteFolder + "Characters/Bua_Happy.png", bua.happyPortrait);
+        bua.sadPortrait = LoadSprite(SpriteFolder + "Characters/Bua_Sad.png", bua.sadPortrait);
 
         CustomerSituation voice = new CustomerSituation
         {
             situationName = "เสียงแหบ",
+            portrait = LoadSprite(SpriteFolder + "Characters/Bua_Hoarse.png", null),
             introLines = new List<string>
             {
                 "สวัสดีจ้ะหลาน ป้าขายขนมอยู่ในตลาดนี่เอง",
@@ -262,6 +290,7 @@ public static class SampleDataCreator
         CustomerSituation dream = new CustomerSituation
         {
             situationName = "ฝันร้าย",
+            portrait = LoadSprite(SpriteFolder + "Characters/Bua_Haunted.png", null),
             introLines = new List<string>
             {
                 "หลานจ๋า ช่วยป้าด้วยเถอะ",

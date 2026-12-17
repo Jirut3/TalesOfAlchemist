@@ -20,7 +20,9 @@ public static class ArtCutter
     // softStart: ห่างจากสีพื้นน้อยกว่านี้ = โปร่งใสทั้งหมด
     // softEnd:   ห่างจากสีพื้นมากกว่านี้ = ทึบทั้งหมด (ระหว่างกลางจะโปร่งบางส่วน เช่น แสงเรือง)
     // maxSpread: ลามขอบนุ่มออกจากพื้นหลังได้ไกลสุดกี่พิกเซล (ตัวละครใช้ค่าน้อย ไม่ให้กินขนสีขาว)
-    public static string Cut(string sourcePath, string outputFolder, float softStart, float softEnd, int maxSpread, ArtPiece[] pieces)
+    // haloRadius: ลบขอบสีขาว/เทาอ่อนที่ติดพื้นหลังได้ลึกสุดกี่พิกเซล (เส้นขาวรอบตัวละครจาก JPEG)
+    // minIsland: จุดโดด ๆ ที่เล็กกว่านี้ (พิกเซล) ถือเป็นสัญญาณรบกวน ลบทิ้ง
+    public static string Cut(string sourcePath, string outputFolder, float softStart, float softEnd, int maxSpread, int haloRadius, int minIsland, ArtPiece[] pieces)
     {
         Bitmap source = new Bitmap(sourcePath);
         int w = source.Width, h = source.Height;
@@ -66,6 +68,8 @@ public static class ArtCutter
                 queue.Enqueue(i);
             }
         }
+        int[] haloDistance = DistanceFrom(isBackground, w, h, haloRadius);
+        float bgBrightness = (bg[0] + bg[1] + bg[2]) / 3f;
         while (queue.Count > 0)
         {
             int i = queue.Dequeue();
@@ -84,14 +88,57 @@ public static class ArtCutter
         {
             float a = 1f;
             if (isBackground[i]) a = Clamp01((dist[i] - softStart) / (softEnd - softStart));
+
+            // ขอบสว่างสีกลาง ๆ ที่ติดพื้นหลัง = เส้นขาวจากการบีบอัด JPEG ไม่ใช่ส่วนของภาพ
+            if (haloDistance[i] > 0 && IsBrightNeutral(rgb, i, bgBrightness)) a = 0f;
+
+            // ขอบเทาระหว่างเส้นขอบเข้มกับพื้นหลัง: ใช้สีเส้นขอบแบบโปร่งบางส่วนแทนสีเทา
+            int outline = -1;
+            if (a > 0f && haloDistance[i] > 0 && IsNeutral(rgb, i))
+            {
+                outline = DarkestNear(rgb, i, w, h, 2);
+                float pixelBrightness = Brightness(rgb, i), outlineBrightness = Brightness(rgb, outline);
+                if (outlineBrightness < pixelBrightness - 0.05f && pixelBrightness < bgBrightness)
+                    a = Math.Min(a, Clamp01((bgBrightness - pixelBrightness) / (bgBrightness - outlineBrightness)));
+                else
+                    outline = -1;
+            }
+
             alpha[i] = a;
             for (int c = 0; c < 3; c++)
             {
-                float p = rgb[i * 3 + c] / 255f;
-                float value = a > 0.001f ? (p - bg[c] * (1f - a)) / a : 0f;
+                float value;
+                if (outline >= 0) value = rgb[outline * 3 + c] / 255f;
+                else
+                {
+                    float p = rgb[i * 3 + c] / 255f;
+                    value = a > 0.001f ? (p - bg[c] * (1f - a)) / a : 0f;
+                }
                 rgba[i * 4 + c] = (byte)(Clamp01(value) * 255f + 0.5f);
             }
             rgba[i * 4 + 3] = (byte)(a * 255f + 0.5f);
+        }
+
+        // 3.5) ลบจุดโดด ๆ เล็ก ๆ (สัญญาณรบกวนบนพื้นหลัง)
+        int[] islands = LabelRegions(alpha, w, h, 0.03f, true);
+        Dictionary<int, int> islandSize = new Dictionary<int, int>();
+        foreach (int r in islands)
+        {
+            if (r == 0) continue;
+            int count; islandSize.TryGetValue(r, out count); islandSize[r] = count + 1;
+        }
+        for (int i = 0; i < w * h; i++)
+        {
+            int r = islands[i];
+            if (r != 0 && islandSize[r] < minIsland)
+            {
+                alpha[i] = 0f;
+                rgba[i * 4 + 3] = 0;
+            }
+            else if (alpha[i] == 0f)
+            {
+                rgba[i * 4 + 3] = 0;
+            }
         }
 
         // 4) แยกชิ้นงาน: กลุ่มพิกเซลทึบ แล้วยกให้ชิ้นที่ตำแหน่งกลางใกล้ที่สุด
@@ -218,6 +265,69 @@ public static class ArtCutter
     }
 
     static float Clamp01(float v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+
+    // สว่างพอ ๆ กับหรือมากกว่าสีพื้น และเกือบไม่มีสี (ขาว/เทา)
+    static bool IsBrightNeutral(byte[] rgb, int i, float bgBrightness)
+    {
+        return Brightness(rgb, i) >= bgBrightness - 0.03f && IsNeutral(rgb, i);
+    }
+
+    static bool IsNeutral(byte[] rgb, int i)
+    {
+        int max = Math.Max(rgb[i * 3], Math.Max(rgb[i * 3 + 1], rgb[i * 3 + 2]));
+        int min = Math.Min(rgb[i * 3], Math.Min(rgb[i * 3 + 1], rgb[i * 3 + 2]));
+        return max - min < 38; // ประมาณ 0.15
+    }
+
+    static float Brightness(byte[] rgb, int i)
+    {
+        return (rgb[i * 3] + rgb[i * 3 + 1] + rgb[i * 3 + 2]) / (3f * 255f);
+    }
+
+    // พิกเซลที่มืดที่สุดในรัศมี radius รอบ i (ใช้หาสีเส้นขอบ)
+    static int DarkestNear(byte[] rgb, int i, int w, int h, int radius)
+    {
+        int x0 = i % w, y0 = i / w, best = i;
+        float bestBrightness = Brightness(rgb, i);
+        for (int y = Math.Max(0, y0 - radius); y <= Math.Min(h - 1, y0 + radius); y++)
+            for (int x = Math.Max(0, x0 - radius); x <= Math.Min(w - 1, x0 + radius); x++)
+            {
+                int n = y * w + x;
+                float b = Brightness(rgb, n);
+                if (b < bestBrightness) { bestBrightness = b; best = n; }
+            }
+        return best;
+    }
+
+    // ระยะ (จำนวนก้าว 4 ทิศ) จากพื้นหลังที่ใกล้ที่สุด ไม่เกิน maxDistance
+    // พื้นหลัง = 0, ไกลเกิน = -1
+    static int[] DistanceFrom(bool[] source, int w, int h, int maxDistance)
+    {
+        int[] distance = new int[w * h];
+        Queue<int> queue = new Queue<int>();
+        for (int i = 0; i < w * h; i++)
+        {
+            distance[i] = source[i] ? 0 : -1;
+            if (source[i]) queue.Enqueue(i);
+        }
+        int[] dx = { -1, 1, 0, 0 }, dy = { 0, 0, -1, 1 };
+        while (queue.Count > 0)
+        {
+            int i = queue.Dequeue();
+            if (distance[i] >= maxDistance) continue;
+            int x = i % w, y = i / w;
+            for (int k = 0; k < 4; k++)
+            {
+                int nx = x + dx[k], ny = y + dy[k];
+                if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                int n = ny * w + nx;
+                if (distance[n] != -1) continue;
+                distance[n] = distance[i] + 1;
+                queue.Enqueue(n);
+            }
+        }
+        return distance;
+    }
 
     // อ่านพิกเซลเป็น RGB เรียงจากบนลงล่าง
     static byte[] ReadPixels(Bitmap bitmap)

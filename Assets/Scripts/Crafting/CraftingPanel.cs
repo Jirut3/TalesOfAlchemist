@@ -10,8 +10,8 @@ public class CraftingPanel : MonoBehaviour
     // ขนาดช่องวัตถุดิบ (3 คอลัมน์ 2 แถว พอดีกับวัตถุดิบ 6 ชนิด)
     const int Columns = 3;
     const float CellWidth = 300;
-    const float CellHeight = 195;
-    const float SlotSize = 150;
+    const float CellHeight = 185;
+    const float SlotSize = 145;
     const float Gap = 12;
 
     // ช่องวัตถุดิบ 1 ช่อง: กรอบ และชื่อ
@@ -63,11 +63,11 @@ public class CraftingPanel : MonoBehaviour
 
         // ปุ่มด้านล่าง: ปรุงยา / ตำรายา / กลับ
         RectTransform buttons = UIBuilder.CreateRow(panel, 65);
-        brewButton = UIBuilder.CreateButton(buttons, "ปรุงยา!", UIColors.Action, 65, Brew);
-        UIBuilder.CreateButton(buttons, "เปิดตำรายา", UIColors.Book, 65, recipeBook.Open);
-        UIBuilder.CreateButton(buttons, "<< กลับไปถาม", UIColors.Back, 65, () => onBack());
+        brewButton = UIBuilder.CreateThemedButton(buttons, "ปรุงยา!", true, 65, Brew);
+        UIBuilder.CreateThemedButton(buttons, "เปิดตำรายา", false, 65, recipeBook.Open);
+        UIBuilder.CreateThemedButton(buttons, "<< กลับไปถาม", false, 65, () => onBack());
 
-        dialogueBox.ShowMessage("เลือกวัตถุดิบ " + config.ingredientsPerPotion + " อย่างที่น่าจะช่วยได้ กดซ้ำเพื่อเอาออก ถ้าจำสูตรไม่ได้ เปิดตำรายาดูได้นะ");
+        dialogueBox.ShowMessage("เลือกวัตถุดิบ " + config.ingredientsPerPotion + " อย่างที่น่าจะช่วยได้ กดซ้ำเพื่อเอาออก ถ้าจำสูตรไม่ได้ เปิดตำรายาดูได้นะ", config.guideName);
         RefreshUI();
     }
 
@@ -126,6 +126,7 @@ public class CraftingPanel : MonoBehaviour
         slot.nameText = UIBuilder.CreateText(cell.transform, ingredient.ingredientName, 26, Color.white, TextAnchor.LowerCenter);
         slot.nameText.rectTransform.offsetMin = new Vector2(0, 0);
         slot.nameText.rectTransform.offsetMax = new Vector2(0, 0);
+        UIBuilder.AddTextOutline(slot.nameText);
 
         return slot;
     }
@@ -138,7 +139,7 @@ public class CraftingPanel : MonoBehaviour
         }
         else if (selectedIngredients.Count >= config.ingredientsPerPotion)
         {
-            dialogueBox.ShowMessage("ใส่ได้แค่ " + config.ingredientsPerPotion + " อย่างนะ ถ้าจะเปลี่ยน กดอันที่เลือกไว้เพื่อเอาออกก่อน");
+            dialogueBox.ShowMessage("ใส่ได้แค่ " + config.ingredientsPerPotion + " อย่างนะ ถ้าจะเปลี่ยน กดอันที่เลือกไว้เพื่อเอาออกก่อน", config.guideName);
             return;
         }
         else
@@ -171,6 +172,12 @@ public class CraftingPanel : MonoBehaviour
         }
 
         brewButton.interactable = selectedIngredients.Count == config.ingredientsPerPotion;
+
+        // ปุ่มที่ยังกดไม่ได้ ให้ตัวหนังสือจางลง
+        Text brewText = brewButton.GetComponentInChildren<Text>();
+        Color textColor = brewText.color;
+        textColor.a = brewButton.interactable ? 1f : 0.4f;
+        brewText.color = textColor;
     }
 
     // ปรุงยา: หาว่าวัตถุดิบที่เลือกตรงกับสูตรไหน แล้วแสดงยาที่ได้
@@ -194,8 +201,8 @@ public class CraftingPanel : MonoBehaviour
             UIBuilder.CreateLabel(panel, "ยาออกมาเป็นสีขุ่น ๆ ดูไม่ตรงสูตรไหนเลย", 30, 70);
         }
 
-        UIBuilder.CreateButton(panel, "ยื่นยาให้ลูกค้า", UIColors.Action, 70, () => onPotionReady(brewed));
-        dialogueBox.ShowMessage("ยาพร้อมแล้ว ยื่นให้ลูกค้าได้เลย");
+        UIBuilder.CreateThemedButton(panel, "ยื่นยาให้ลูกค้า", true, 70, () => onPotionReady(brewed));
+        dialogueBox.ShowMessage("ยาพร้อมแล้ว ยื่นให้ลูกค้าได้เลย", config.guideName);
     }
 
     // หาสูตรที่ใช้วัตถุดิบตรงกับที่เลือก (ลำดับไม่สำคัญ) ถ้าไม่มีคืนค่า null

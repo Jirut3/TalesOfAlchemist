@@ -1,0 +1,689 @@
+fileFormatVersion: 2
+guid: 419529617a585da47b4c125723864538
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -250213579389472962
+    second: Bua_Talking_0
+  - first:
+      213: -1131906723213551298
+    second: Bua_Talking_1
+  - first:
+      213: -4222249578452630154
+    second: Bua_Talking_2
+  - first:
+      213: 5420225275099845978
+    second: Bua_Talking_3
+  - first:
+      213: 8208181980193680520
+    second: Bua_Talking_4
+  - first:
+      213: 1144431836201162121
+    second: Bua_Talking_5
+  - first:
+      213: 3575671439209516974
+    second: Bua_Talking_6
+  - first:
+      213: -2076296902341798465
+    second: Bua_Talking_7
+  - first:
+      213: 3800086780701678244
+    second: Bua_Talking_8
+  - first:
+      213: 6272018950245335005
+    second: Bua_Talking_9
+  - first:
+      213: 5751013617120899825
+    second: Bua_Talking_10
+  - first:
+      213: -8858904136105559024
+    second: Bua_Talking_11
+  - first:
+      213: -1226120824542629990
+    second: Bua_Talking_12
+  - first:
+      213: -7640103518857245341
+    second: Bua_Talking_13
+  - first:
+      213: 894223289156821648
+    second: Bua_Talking_14
+  - first:
+      213: 8483748788819918900
+    second: Bua_Talking_15
+  - first:
+      213: -7613048153634146944
+    second: Bua_Talking_16
+  - first:
+      213: -3771920845787657823
+    second: Bua_Talking_17
+  - first:
+      213: -1003464491705502574
+    second: Bua_Talking_18
+  - first:
+      213: 506204711611790463
+    second: Bua_Talking_19
+  - first:
+      213: 2113210073169455010
+    second: Bua_Talking_20
+  - first:
+      213: -2730840584135925752
+    second: Bua_Talking_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Bua_Talking_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 381
+        height: 440
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e3fe2824310178cf0800000000000000
+      internalID: -250213579389472962
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_1
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 423
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e39daf315d8aa40f0800000000000000
+      internalID: -1131906723213551298
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_2
+      rect:
+        serializedVersion: 2
+        x: 171
+        y: 428
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 675c94bf06e8765c0800000000000000
+      internalID: -4222249578452630154
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_3
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 424
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a559bec8b22883b40800000000000000
+      internalID: 5420225275099845978
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_4
+      rect:
+        serializedVersion: 2
+        x: 374
+        y: 259
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 88ce43da50259e170800000000000000
+      internalID: 8208181980193680520
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_5
+      rect:
+        serializedVersion: 2
+        x: 3
+        y: 220
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9851b6a01b6d1ef00800000000000000
+      internalID: 1144431836201162121
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_6
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 196
+        width: 17
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eafc79faa365f9130800000000000000
+      internalID: 3575671439209516974
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_7
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 206
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb55cafc7f28f23e0800000000000000
+      internalID: -2076296902341798465
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_8
+      rect:
+        serializedVersion: 2
+        x: 364
+        y: 202
+        width: 17
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4aa91671bce9cb430800000000000000
+      internalID: 3800086780701678244
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_9
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 197
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddf34e13100ba0750800000000000000
+      internalID: 6272018950245335005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_10
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 165
+        width: 9
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1f2fce22a64bfcf40800000000000000
+      internalID: 5751013617120899825
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_11
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 170
+        width: 32
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01c703cef99de0580800000000000000
+      internalID: -8858904136105559024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_12
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 135
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a9f6d693b91fbfee0800000000000000
+      internalID: -1226120824542629990
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_13
+      rect:
+        serializedVersion: 2
+        x: 2
+        y: 125
+        width: 12
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 36d4d4f1456e8f590800000000000000
+      internalID: -7640103518857245341
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_14
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 79
+        width: 29
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 092e21cf75be86c00800000000000000
+      internalID: 894223289156821648
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_15
+      rect:
+        serializedVersion: 2
+        x: 375
+        y: 49
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 430034913945cb570800000000000000
+      internalID: 8483748788819918900
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_16
+      rect:
+        serializedVersion: 2
+        x: 1
+        y: 37
+        width: 13
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 08571b83a05095690800000000000000
+      internalID: -7613048153634146944
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_17
+      rect:
+        serializedVersion: 2
+        x: 372
+        y: 31
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a98fe9a9f177abc0800000000000000
+      internalID: -3771920845787657823
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_18
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 35
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 294fc238c5af212f0800000000000000
+      internalID: -1003464491705502574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_19
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 29
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f74ff33d086660700800000000000000
+      internalID: 506204711611790463
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_20
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 12
+        width: 8
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a7ea038d51a35d10800000000000000
+      internalID: 2113210073169455010
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Bua_Talking_21
+      rect:
+        serializedVersion: 2
+        x: 4
+        y: 0
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 800ab5415fa1a1ad0800000000000000
+      internalID: -2730840584135925752
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Bua_Talking_0: -250213579389472962
+      Bua_Talking_1: -1131906723213551298
+      Bua_Talking_10: 5751013617120899825
+      Bua_Talking_11: -8858904136105559024
+      Bua_Talking_12: -1226120824542629990
+      Bua_Talking_13: -7640103518857245341
+      Bua_Talking_14: 894223289156821648
+      Bua_Talking_15: 8483748788819918900
+      Bua_Talking_16: -7613048153634146944
+      Bua_Talking_17: -3771920845787657823
+      Bua_Talking_18: -1003464491705502574
+      Bua_Talking_19: 506204711611790463
+      Bua_Talking_2: -4222249578452630154
+      Bua_Talking_20: 2113210073169455010
+      Bua_Talking_21: -2730840584135925752
+      Bua_Talking_3: 5420225275099845978
+      Bua_Talking_4: 8208181980193680520
+      Bua_Talking_5: 1144431836201162121
+      Bua_Talking_6: 3575671439209516974
+      Bua_Talking_7: -2076296902341798465
+      Bua_Talking_8: 3800086780701678244
+      Bua_Talking_9: 6272018950245335005
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CustomerData
   customerName: "\u0E1B\u0E49\u0E32\u0E1A\u0E31\u0E27"
   title: "\u0E41\u0E21\u0E48\u0E04\u0E49\u0E32\u0E02\u0E19\u0E21\u0E43\u0E19\u0E15\u0E25\u0E32\u0E14"
-  portrait: {fileID: 0}
-  happyPortrait: {fileID: 0}
-  sadPortrait: {fileID: 0}
+  portrait: {fileID: 21300000, guid: 419529617a585da47b4c125723864538, type: 3}
+  happyPortrait: {fileID: 21300000, guid: a8579069037aec64792bdb9ba83d3388, type: 3}
+  sadPortrait: {fileID: 21300000, guid: 50cecfdacea1f3d49916626007fc6ac9, type: 3}
   placeholderColor: {r: 0.85, g: 0.55, b: 0.6, a: 1}
   scoreIfCorrect: 10
   situations:
   - situationName: "\u0E40\u0E2A\u0E35\u0E22\u0E07\u0E41\u0E2B\u0E1A"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 2691a9331fecbe748b2108cbc6367ff6, type: 3}
     introLines:
     - "\u0E2A\u0E27\u0E31\u0E2A\u0E14\u0E35\u0E08\u0E49\u0E30\u0E2B\u0E25\u0E32\u0E19
       \u0E1B\u0E49\u0E32\u0E02\u0E32\u0E22\u0E02\u0E19\u0E21\u0E2D\u0E22\u0E39\u0E48\u0E43\u0E19\u0E15\u0E25\u0E32\u0E14\u0E19\u0E35\u0E48\u0E40\u0E2D\u0E07"
@@ -51,7 +51,7 @@ MonoBehaviour:
     - "\u0E41\u0E04\u0E48\u0E01 \u0E46... \u0E40\u0E2A\u0E35\u0E22\u0E07\u0E22\u0E31\u0E07\u0E44\u0E21\u0E48\u0E21\u0E32\u0E40\u0E25\u0E22\u0E08\u0E49\u0E30"
     - "\u0E44\u0E21\u0E48\u0E40\u0E1B\u0E47\u0E19\u0E44\u0E23 \u0E1B\u0E49\u0E32\u0E01\u0E25\u0E31\u0E1A\u0E44\u0E1B\u0E15\u0E49\u0E21\u0E19\u0E49\u0E33\u0E02\u0E34\u0E07\u0E01\u0E34\u0E19\u0E40\u0E2D\u0E07\u0E01\u0E48\u0E2D\u0E19\u0E01\u0E47\u0E44\u0E14\u0E49"
   - situationName: "\u0E1D\u0E31\u0E19\u0E23\u0E49\u0E32\u0E22"
-    portrait: {fileID: 0}
+    portrait: {fileID: 21300000, guid: 4316a971832970246b422a49dee97e66, type: 3}
     introLines:
     - "\u0E2B\u0E25\u0E32\u0E19\u0E08\u0E4B\u0E32 \u0E0A\u0E48\u0E27\u0E22\u0E1B\u0E49\u0E32\u0E14\u0E49\u0E27\u0E22\u0E40\u0E16\u0E2D\u0E30"
     - "\u0E2A\u0E32\u0E21\u0E04\u0E37\u0E19\u0E41\u0E25\u0E49\u0E27\u0E17\u0E35\u0E48\u0E1B\u0E49\u0E32\u0E1D\u0E31\u0E19\u0E23\u0E49\u0E32\u0E22\u0E40\u0E23\u0E37\u0E48\u0E2D\u0E07\u0E40\u0E14\u0E34\u0E21\u0E0B\u0E49\u0E33

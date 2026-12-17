@@ -17,10 +17,14 @@
 - ลูกค้า 1 คนมีหลาย `CustomerSituation` เกมสุ่มมา 1 แบบทุกครั้งที่ลูกค้าเข้าร้าน
 - `UI/UIBuilder` คือฟังก์ชันช่วยสร้าง UI และ `UI/UIColors` คือสีที่ใช้ร่วมกัน
 - `Crafting/RecipeBook` คือหน้าต่างตำรายา เปิดทับจอจากปุ่มในหน้าเลือกวัตถุดิบ
+- หน้าจอมี 3 แบบ สลับโดย GameManager: `Menu/MainMenu` (เริ่มเกม วิธีเล่น ออก) → หน้าร้าน (`gameScreen`) → `Ending/EndingScreen` (ชื่อฉากจบ บทสรุปการตัดสินใจจาก `CustomerResult` เล่นอีกครั้ง / กลับเมนู) กล่องบทพูดใช้ร่วมกันทั้งหน้าร้านและฉากจบ
+- ฉากจบที่เคยเห็นแล้วบันทึกด้วย PlayerPrefs (`EndingScreen.Unlock`)
 - ภาพทุกช่องเว้นว่างได้ ถ้าไม่มีภาพจะใช้สีแทน (`UIBuilder.SetSprite`)
 
 ## ภาพ
 - `Assets/Art/ArtStyle/` เป็นภาพต้นฉบับ: แผ่นรวมหลายชิ้นบนพื้นเทา (JPEG) และภาพเต็มจอ (Background, HappyEnd, BadEnd, Menu)
+- Unity 6.3 ในโปรเจกต์นี้นำเข้าภาพใหม่เป็น Sprite แบบ Multiple และตัดภาพเป็นชิ้นเอง (ตัวละครแสดงไม่ครบ) `Editor/ArtImportSettings.cs` บังคับให้ทุกภาพใน `Assets/Art` เป็นแบบ Single และตั้งขอบ 9-slice ให้กรอบ UI (Create Sample Data เรียกให้อัตโนมัติ) ถ้าเปลี่ยนโหมด อ้างอิงภาพในข้อมูลเดิมจะหลุด ต้องกด Create Sample Data ใหม่
+- ธีม UI (ปุ่ม กรอบแผง) ตั้งใน GameConfig แล้ว `UIBuilder.SetTheme` ใช้ `CreateThemedButton` / `StylePanel` สำหรับ UI ใหม่ ส่วนกล่องบทพูดมีป้ายชื่อคนพูด (`ShowLines/ShowMessage(..., speaker)`)
 - `Assets/Art/Sprites/` เป็นภาพแยกชิ้น พื้นโปร่งใส สร้างด้วย `Tools/ArtCutter/cut_sheets.ps1` (ตำแหน่งกลางของแต่ละชิ้นกำหนดไว้ในสคริปต์) ถ้าเพิ่มแผ่นรวมใหม่ ให้เพิ่มรายการในสคริปต์แล้วรันใหม่
 - ข้อมูลตัวอย่างสร้างจากเมนู Tools > Tales of Alchemist > Create Sample Data (`Editor/SampleDataCreator.cs`) ถ้าแก้เนื้อหาในโค้ดนี้แล้วกดเมนูซ้ำ จะเขียนทับไฟล์ข้อมูลเดิม
 

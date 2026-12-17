@@ -10,6 +10,52 @@ public static class UIBuilder
     // ฟอนต์ที่ใช้กับข้อความทั้งหมด ต้องตั้งค่าก่อนเรียกฟังก์ชันอื่น
     public static Font font;
 
+    // ธีม: รูปปุ่มและกรอบแผง (ถ้าเป็น null จะใช้สีแทน)
+    static Sprite buttonSprite;
+    static Sprite buttonHoverSprite;
+    static Sprite buttonPressedSprite;
+    static Sprite panelSprite;
+
+    public static void SetTheme(GameConfig config)
+    {
+        buttonSprite = config.menuButton;
+        buttonHoverSprite = config.buttonHover;
+        buttonPressedSprite = config.buttonPressed;
+        panelSprite = config.panelFrame;
+    }
+
+    // ปุ่มตามธีม: primary = ปุ่มหลัก (ตัวหนังสือสีทอง)
+    public static Button CreateThemedButton(Transform parent, string label, bool primary, float height, UnityAction onClick)
+    {
+        Button button = CreateButton(parent, label, primary ? UIColors.Action : UIColors.Book, height, onClick);
+        Text text = button.GetComponentInChildren<Text>();
+        text.color = primary ? UIColors.Highlight : Color.white;
+        AddTextOutline(text);
+
+        if (buttonSprite != null)
+        {
+            SetSprite(button.image, buttonSprite, Color.white);
+            button.image.pixelsPerUnitMultiplier = 1.6f; // กรอบบางลง เหมาะกับปุ่มเตี้ย
+
+            // เปลี่ยนรูปตอนชี้/กด แทนการเปลี่ยนสี
+            button.transition = Selectable.Transition.SpriteSwap;
+            SpriteState states = new SpriteState();
+            states.highlightedSprite = buttonHoverSprite;
+            states.pressedSprite = buttonPressedSprite;
+            states.disabledSprite = buttonPressedSprite;
+            button.spriteState = states;
+        }
+        return button;
+    }
+
+    // ใส่กรอบตามธีมให้แผง (กล่องบทพูด แผงตัวเลือก แถบบน)
+    public static void StylePanel(Image image)
+    {
+        if (panelSprite == null) return;
+        SetSprite(image, panelSprite, Color.white);
+        image.pixelsPerUnitMultiplier = 1.3f;
+    }
+
     // สร้าง Canvas ขนาดอ้างอิง 1920x1080 พร้อม EventSystem ให้ปุ่มรับการคลิกได้
     public static Transform CreateCanvas()
     {
@@ -97,11 +143,61 @@ public static class UIBuilder
         return image;
     }
 
+    // ขอบดำรอบตัวหนังสือ ให้อ่านง่ายเมื่ออยู่บนภาพ
+    public static void AddTextOutline(Text text)
+    {
+        Outline outline = text.gameObject.AddComponent<Outline>();
+        outline.effectColor = new Color(0f, 0f, 0f, 0.8f);
+        outline.effectDistance = new Vector2(2, -2);
+    }
+
+    // หน้าต่างป๊อปอัป: พื้นมืดเต็มจอ (คลิกแล้วปิด) + หน้ากระดาษตรงกลาง
+    // คืนค่าหน้ากระดาษ ส่วนตัวป๊อปอัปทั้งก้อนคือ page.parent
+    public static RectTransform CreatePopup(Transform parent, string name, Sprite pageSprite, Vector2 pageMin, Vector2 pageMax, UnityAction onClose)
+    {
+        Button dim = CreateButton(parent, "", UIColors.Dim, 0, onClose);
+        dim.gameObject.name = name;
+        RectTransform dimRect = dim.GetComponent<RectTransform>();
+        dimRect.anchorMin = Vector2.zero;
+        dimRect.anchorMax = Vector2.one;
+        dimRect.offsetMin = Vector2.zero;
+        dimRect.offsetMax = Vector2.zero;
+
+        RectTransform page = CreatePanel(dim.transform, "Page", UIColors.Parchment, pageMin, pageMax);
+        Image pageImage = page.GetComponent<Image>();
+        SetSprite(pageImage, pageSprite, UIColors.Parchment);
+        pageImage.raycastTarget = true; // คลิกบนกระดาษไม่ปิดป๊อปอัป
+
+        return page;
+    }
+
+    // ปุ่ม X มุมขวาบนของ parent
+    public static Button CreateCloseButton(Transform parent, Sprite icon, UnityAction onClick)
+    {
+        Button close = CreateButton(parent, icon != null ? "" : "X", UIColors.Back, 0, onClick);
+        RectTransform rect = close.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(1, 1);
+        rect.anchorMax = new Vector2(1, 1);
+        rect.pivot = new Vector2(1, 1);
+        rect.sizeDelta = new Vector2(80, 80);
+        rect.anchoredPosition = new Vector2(-25, -25);
+
+        if (icon != null)
+        {
+            close.image.sprite = icon;
+            close.image.color = Color.white;
+            close.image.preserveAspect = true;
+        }
+        return close;
+    }
+
     // ใส่รูปให้ Image ถ้าไม่มีรูปใช้สีแทน
+    // รูปที่มีขอบ 9-slice (เช่น กรอบปุ่ม กระดาษ) จะยืดแบบมุมไม่เบี้ยว
     public static void SetSprite(Image image, Sprite sprite, Color fallbackColor)
     {
         image.sprite = sprite;
         image.color = sprite != null ? Color.white : fallbackColor;
+        image.type = sprite != null && sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;
     }
 
     // ลบทุกอย่างที่อยู่ข้างใน parent

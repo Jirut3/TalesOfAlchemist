@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Rec_VoiceRestore
   m_EditorClassIdentifier: Assembly-CSharp::RecipeData
   potionName: "\u0E22\u0E32\u0E04\u0E37\u0E19\u0E40\u0E2A\u0E35\u0E22\u0E07"
-  potionIcon: {fileID: 4617538325089230941, guid: 62f6101ad30141645beedd2c8806aa94, type: 3}
+  potionIcon: {fileID: 21300000, guid: 62f6101ad30141645beedd2c8806aa94, type: 3}
   ingredients:
   - {fileID: 11400000, guid: de0405d722b9645418e5a5dfc381466b, type: 2}
   - {fileID: 11400000, guid: b6442fa6c1a7173419f5a76d6a6c4cdf, type: 2}

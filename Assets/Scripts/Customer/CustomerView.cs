@@ -14,9 +14,13 @@ public class CustomerView : MonoBehaviour
         RectTransform portraitArea = UIBuilder.CreatePanel(canvas, "CustomerArea", Color.clear, new Vector2(0.05f, 0.42f), new Vector2(0.40f, 0.91f));
         portraitImage = UIBuilder.CreateImage(portraitArea, "Portrait", null, Color.white);
 
-        RectTransform plate = UIBuilder.CreatePanel(canvas, "CustomerName", UIColors.Panel, new Vector2(0.08f, 0.34f), new Vector2(0.37f, 0.42f));
+        RectTransform plate = UIBuilder.CreatePanel(canvas, "CustomerName", UIColors.Panel, new Vector2(0.08f, 0.33f), new Vector2(0.37f, 0.42f));
+        UIBuilder.StylePanel(plate.GetComponent<Image>());
         namePlate = plate.gameObject;
-        nameText = UIBuilder.CreateText(plate, "", 34, Color.white, TextAnchor.MiddleCenter);
+        nameText = UIBuilder.CreateText(plate, "", 32, Color.white, TextAnchor.MiddleCenter);
+        nameText.rectTransform.offsetMin = new Vector2(30, 8);
+        nameText.rectTransform.offsetMax = new Vector2(-30, -8);
+        UIBuilder.AddTextOutline(nameText);
 
         Hide();
     }
