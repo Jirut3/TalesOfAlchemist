@@ -48,6 +48,62 @@ public static class UIBuilder
         return panel;
     }
 
+    // แถวที่เรียงปุ่มจากซ้ายไปขวา กว้างเท่ากัน
+    public static RectTransform CreateRow(Transform parent, float height)
+    {
+        GameObject go = new GameObject("Row", typeof(RectTransform));
+        go.transform.SetParent(parent, false);
+        SetHeight(go, height);
+
+        HorizontalLayoutGroup layout = go.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 15;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = true;
+
+        return go.GetComponent<RectTransform>();
+    }
+
+    // รูปภาพที่ขยายเต็มพื้นที่ของ parent โดยรักษาสัดส่วนภาพ
+    // ถ้าไม่มี sprite จะเป็นสี่เหลี่ยมสี fallbackColor แทน
+    public static Image CreateImage(Transform parent, string name, Sprite sprite, Color fallbackColor)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        Image image = go.GetComponent<Image>();
+        SetSprite(image, sprite, fallbackColor);
+        image.preserveAspect = true;
+        image.raycastTarget = false;
+        return image;
+    }
+
+    // รูปภาพสำหรับใส่ในแผงที่เรียงของอัตโนมัติ (กำหนดขนาดเอง)
+    public static Image CreateLayoutImage(Transform parent, Sprite sprite, Color fallbackColor, float width, float height)
+    {
+        Image image = CreateImage(parent, "Image", sprite, fallbackColor);
+        LayoutElement layout = image.gameObject.AddComponent<LayoutElement>();
+        layout.minWidth = width;
+        layout.preferredWidth = width;
+        layout.minHeight = height;
+        layout.preferredHeight = height;
+        return image;
+    }
+
+    // ใส่รูปให้ Image ถ้าไม่มีรูปใช้สีแทน
+    public static void SetSprite(Image image, Sprite sprite, Color fallbackColor)
+    {
+        image.sprite = sprite;
+        image.color = sprite != null ? Color.white : fallbackColor;
+    }
+
     // ลบทุกอย่างที่อยู่ข้างใน parent
     public static void ClearChildren(Transform parent)
     {

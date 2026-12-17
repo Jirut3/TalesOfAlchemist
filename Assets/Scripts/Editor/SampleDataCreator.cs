@@ -12,6 +12,10 @@ public static class SampleDataCreator
     const string CustomerFolder = "Assets/Data/Customers";
     const string ConfigPath = "Assets/Data/GameConfig.asset";
 
+    // ภาพที่ตัดแล้ว (จาก Tools/ArtCutter) และภาพเต็มจอ
+    const string SpriteFolder = "Assets/Art/Sprites/";
+    const string ArtFolder = "Assets/Art/ArtStyle/";
+
     [MenuItem("Tools/Tales of Alchemist/Create Sample Data")]
     public static void CreateSampleData()
     {
@@ -89,6 +93,14 @@ public static class SampleDataCreator
             "เริ่มมีคนพูดกันว่าร้านนี้ปรุงยาไม่ได้เรื่อง",
             "พรุ่งนี้ต้องตั้งใจฟังลูกค้าให้มากกว่านี้"
         };
+        config.shopBackground = LoadSprite(ArtFolder + "Background.jpeg", config.shopBackground);
+        config.goodEndingImage = LoadSprite(ArtFolder + "HappyEnd.jpeg", config.goodEndingImage);
+        config.badEndingImage = LoadSprite(ArtFolder + "BadEnd.jpeg", config.badEndingImage);
+        config.ingredientSlot = LoadSprite(SpriteFolder + "UI/UI_Slot.png", config.ingredientSlot);
+        config.ingredientSlotSelected = LoadSprite(SpriteFolder + "UI/UI_SlotSelected.png", config.ingredientSlotSelected);
+        config.failedPotionIcon = LoadSprite(SpriteFolder + "Potions/Potion_Failed.png", config.failedPotionIcon);
+        config.recipeBookPage = LoadSprite(SpriteFolder + "UI/UI_Parchment.png", config.recipeBookPage);
+        config.closeIcon = LoadSprite(SpriteFolder + "UI/UI_Close.png", config.closeIcon);
         EditorUtility.SetDirty(config);
 
         AssetDatabase.SaveAssets();
@@ -107,10 +119,14 @@ public static class SampleDataCreator
         lia.title = "นายพรานจากเขาเหนือ";
         lia.placeholderColor = new Color(0.35f, 0.55f, 0.75f);
         lia.scoreIfCorrect = 10;
+        lia.portrait = LoadSprite(SpriteFolder + "Characters/Lia_Talking.png", lia.portrait);
+        lia.happyPortrait = LoadSprite(SpriteFolder + "Characters/Lia_Happy.png", lia.happyPortrait);
+        lia.sadPortrait = LoadSprite(SpriteFolder + "Characters/Lia_Sad.png", lia.sadPortrait);
 
         CustomerSituation frost = new CustomerSituation
         {
             situationName = "มือเย็นเพราะคำสาป",
+            portrait = LoadSprite(SpriteFolder + "Characters/Lia_Frozen.png", null),
             introLines = new List<string>
             {
                 "สวัสดีค่ะ ที่นี่ร้านยาใช่ไหมคะ",
@@ -151,6 +167,7 @@ public static class SampleDataCreator
         CustomerSituation wound = new CustomerSituation
         {
             situationName = "แผลโดนหมาป่าข่วน",
+            portrait = LoadSprite(SpriteFolder + "Characters/Lia_Wounded.png", null),
             introLines = new List<string>
             {
                 "สวัสดีค่ะ ขอโทษที่มาสภาพนี้นะคะ",
@@ -293,6 +310,7 @@ public static class SampleDataCreator
         ingredient.ingredientName = displayName;
         ingredient.description = description;
         ingredient.color = color;
+        ingredient.icon = LoadSprite(SpriteFolder + "Ingredients/" + fileName + ".png", ingredient.icon);
         EditorUtility.SetDirty(ingredient);
         return ingredient;
     }
@@ -303,8 +321,18 @@ public static class SampleDataCreator
         recipe.potionName = potionName;
         recipe.effectDescription = effect;
         recipe.ingredients = new List<IngredientData> { first, second };
+        // ไฟล์ยาชื่อ Rec_xxx ใช้รูป Potion_xxx
+        string potionImage = SpriteFolder + "Potions/" + fileName.Replace("Rec_", "Potion_") + ".png";
+        recipe.potionIcon = LoadSprite(potionImage, recipe.potionIcon);
         EditorUtility.SetDirty(recipe);
         return recipe;
+    }
+
+    // โหลดรูปจากไฟล์ ถ้าไม่มีไฟล์นั้นใช้รูปเดิมที่ตั้งไว้
+    static Sprite LoadSprite(string path, Sprite current)
+    {
+        Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        return sprite != null ? sprite : current;
     }
 
     // โหลดไฟล์เดิมถ้ามี ถ้าไม่มีให้สร้างใหม่

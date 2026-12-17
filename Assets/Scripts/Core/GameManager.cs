@@ -16,8 +16,10 @@ public class GameManager : MonoBehaviour
     DialogueBox dialogueBox;
     CustomerView customerView;
     CraftingPanel craftingPanel;
+    RecipeBook recipeBook;
 
     // UI ที่ GameManager ดูแลเอง
+    Image backgroundImage;
     Text customerCountText;
     Text scoreText;
     RectTransform choicePanel;
@@ -74,7 +76,7 @@ public class GameManager : MonoBehaviour
     void BuildUI()
     {
         Transform canvas = UIBuilder.CreateCanvas();
-        UIBuilder.CreatePanel(canvas, "Background", UIColors.Background, Vector2.zero, Vector2.one);
+        backgroundImage = UIBuilder.CreatePanel(canvas, "Background", UIColors.Background, Vector2.zero, Vector2.one).GetComponent<Image>();
 
         // แถบบน: ชื่อร้าน ลำดับลูกค้า คะแนน
         RectTransform topBar = UIBuilder.CreatePanel(canvas, "TopBar", UIColors.Panel, new Vector2(0f, 0.92f), Vector2.one);
@@ -91,8 +93,18 @@ public class GameManager : MonoBehaviour
         dialogueBox = gameObject.AddComponent<DialogueBox>();
         dialogueBox.Build(canvas);
 
+        // ตำรายาสร้างทีหลังสุด เพื่อให้เปิดทับทุกอย่าง
+        recipeBook = gameObject.AddComponent<RecipeBook>();
+        recipeBook.Build(canvas, config);
+
         craftingPanel = gameObject.AddComponent<CraftingPanel>();
-        craftingPanel.Setup(choicePanel, dialogueBox, config);
+        craftingPanel.Setup(choicePanel, dialogueBox, recipeBook, config);
+    }
+
+    // เปลี่ยนภาพพื้นหลัง (ถ้าไม่มีภาพ ใช้สีพื้นแทน)
+    void SetBackground(Sprite sprite)
+    {
+        UIBuilder.SetSprite(backgroundImage, sprite, UIColors.Background);
     }
 
     void UpdateTopBar()
@@ -108,6 +120,7 @@ public class GameManager : MonoBehaviour
     {
         customerIndex = 0;
         totalScore = 0;
+        SetBackground(config.shopBackground);
         StartCustomer();
     }
 
@@ -119,7 +132,7 @@ public class GameManager : MonoBehaviour
         currentSituation = currentCustomer.situations[randomIndex];
 
         UpdateTopBar();
-        customerView.Show(currentCustomer);
+        customerView.Show(currentCustomer, currentSituation);
         UIBuilder.ClearChildren(choicePanel);
         dialogueBox.ShowLines(currentSituation.introLines, ShowQuestions);
     }
@@ -159,6 +172,7 @@ public class GameManager : MonoBehaviour
             UpdateTopBar();
         }
 
+        customerView.ShowReaction(isCorrect);
         List<string> reaction = isCorrect ? currentSituation.correctPotionLines : currentSituation.wrongPotionLines;
         UIBuilder.ClearChildren(choicePanel);
         dialogueBox.ShowLines(reaction, () => ShowCustomerResult(isCorrect));
@@ -196,6 +210,7 @@ public class GameManager : MonoBehaviour
         bool passed = totalScore >= config.passScore;
 
         customerView.Hide();
+        SetBackground(passed ? config.goodEndingImage : config.badEndingImage);
         UIBuilder.ClearChildren(choicePanel);
         UIBuilder.CreateLabel(choicePanel, passed ? config.goodEndingTitle : config.badEndingTitle, 44, 90);
 

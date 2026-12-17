@@ -16,6 +16,12 @@
 - GameManager ดูแลคิวลูกค้า คะแนน คำถาม และฉากจบ ส่วน CraftingPanel คืนยาที่ปรุงได้ผ่าน callback (null = ไม่ตรงสูตรไหน)
 - ลูกค้า 1 คนมีหลาย `CustomerSituation` เกมสุ่มมา 1 แบบทุกครั้งที่ลูกค้าเข้าร้าน
 - `UI/UIBuilder` คือฟังก์ชันช่วยสร้าง UI และ `UI/UIColors` คือสีที่ใช้ร่วมกัน
+- `Crafting/RecipeBook` คือหน้าต่างตำรายา เปิดทับจอจากปุ่มในหน้าเลือกวัตถุดิบ
+- ภาพทุกช่องเว้นว่างได้ ถ้าไม่มีภาพจะใช้สีแทน (`UIBuilder.SetSprite`)
+
+## ภาพ
+- `Assets/Art/ArtStyle/` เป็นภาพต้นฉบับ: แผ่นรวมหลายชิ้นบนพื้นเทา (JPEG) และภาพเต็มจอ (Background, HappyEnd, BadEnd, Menu)
+- `Assets/Art/Sprites/` เป็นภาพแยกชิ้น พื้นโปร่งใส สร้างด้วย `Tools/ArtCutter/cut_sheets.ps1` (ตำแหน่งกลางของแต่ละชิ้นกำหนดไว้ในสคริปต์) ถ้าเพิ่มแผ่นรวมใหม่ ให้เพิ่มรายการในสคริปต์แล้วรันใหม่
 - ข้อมูลตัวอย่างสร้างจากเมนู Tools > Tales of Alchemist > Create Sample Data (`Editor/SampleDataCreator.cs`) ถ้าแก้เนื้อหาในโค้ดนี้แล้วกดเมนูซ้ำ จะเขียนทับไฟล์ข้อมูลเดิม
 
 ## การเขียนบทพูด
@@ -45,6 +51,15 @@
 - **`.meta` files:** Unity creates `.meta` files automatically and uses them to keep references between assets. This is why they must not be touched.
 
 ## Commands
+
+```bash
+# Cut art sheets into transparent PNGs (Windows PowerShell; no Python on this machine)
+powershell -ExecutionPolicy Bypass -File Tools/ArtCutter/cut_sheets.ps1
+
+# Check that all scripts compile without opening Unity (Unity only recompiles when its window is focused)
+U="D:/Unity/6000.3.31f1/Editor/Data"; REFS=""; for f in "$U"/Managed/UnityEngine/*.dll Library/ScriptAssemblies/UnityEngine.UI.dll Library/ScriptAssemblies/Unity.InputSystem.dll "$U"/NetStandard/ref/2.1.0/netstandard.dll; do REFS="$REFS -r:\"$f\""; done
+eval "\"$U/NetCoreRuntime/dotnet.exe\" \"$U/DotNetSdkRoslyn/csc.dll\" -nologo -noconfig -nostdlib -t:library -out:/tmp/check.dll $REFS $(find Assets/Scripts -name '*.cs' | sed 's/.*/"&"/' | tr '\n' ' ')" | grep error
+```
 
 The project can only be open in one Unity instance at a time, so close the Editor before running these.
 

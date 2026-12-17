@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ing_SilverSap
   m_EditorClassIdentifier: Assembly-CSharp::IngredientData
   ingredientName: "\u0E22\u0E32\u0E07\u0E44\u0E21\u0E49\u0E40\u0E07\u0E34\u0E19"
-  icon: {fileID: 0}
+  icon: {fileID: 4369840976274337237, guid: 155a3589e52f9b445b070277383ef24c, type: 3}
   color: {r: 0.8, g: 0.82, b: 0.86, a: 1}
   description: "\u0E22\u0E32\u0E07\u0E40\u0E2B\u0E19\u0E35\u0E22\u0E27\u0E2A\u0E35\u0E40\u0E07\u0E34\u0E19\u0E08\u0E32\u0E01\u0E15\u0E49\u0E19\u0E44\u0E21\u0E49\u0E40\u0E01\u0E48\u0E32\u0E41\u0E01\u0E48\u0E01\u0E25\u0E32\u0E07\u0E1B\u0E48\u0E32
     \u0E17\u0E32\u0E41\u0E25\u0E49\u0E27\u0E41\u0E1C\u0E25\u0E1B\u0E34\u0E14\u0E40\u0E23\u0E47\u0E27

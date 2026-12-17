@@ -7,22 +7,39 @@ using UnityEngine.UI;
 // เมื่อผู้เล่นกด "ยื่นยาให้ลูกค้า" จะส่งยาที่ปรุงได้กลับไปให้ GameManager (null = ไม่ตรงสูตรไหนเลย)
 public class CraftingPanel : MonoBehaviour
 {
+    // ขนาดช่องวัตถุดิบ (3 คอลัมน์ 2 แถว พอดีกับวัตถุดิบ 6 ชนิด)
+    const int Columns = 3;
+    const float CellWidth = 300;
+    const float CellHeight = 195;
+    const float SlotSize = 150;
+    const float Gap = 12;
+
+    // ช่องวัตถุดิบ 1 ช่อง: กรอบ และชื่อ
+    class IngredientSlot
+    {
+        public Image frame;
+        public Outline outline;
+        public Text nameText;
+    }
+
     RectTransform panel;
     DialogueBox dialogueBox;
+    RecipeBook recipeBook;
     GameConfig config;
 
     Action<RecipeData> onPotionReady;
     Action onBack;
 
     List<IngredientData> selectedIngredients = new List<IngredientData>();
-    Dictionary<IngredientData, Button> ingredientButtons = new Dictionary<IngredientData, Button>();
+    Dictionary<IngredientData, IngredientSlot> slots = new Dictionary<IngredientData, IngredientSlot>();
     Text titleText;
     Button brewButton;
 
-    public void Setup(RectTransform choicePanel, DialogueBox dialogue, GameConfig gameConfig)
+    public void Setup(RectTransform choicePanel, DialogueBox dialogue, RecipeBook book, GameConfig gameConfig)
     {
         panel = choicePanel;
         dialogueBox = dialogue;
+        recipeBook = book;
         config = gameConfig;
     }
 
@@ -34,56 +51,83 @@ public class CraftingPanel : MonoBehaviour
 
         UIBuilder.ClearChildren(panel);
         selectedIngredients.Clear();
-        ingredientButtons.Clear();
+        slots.Clear();
 
         titleText = UIBuilder.CreateLabel(panel, "", 32, 50);
-        Transform grid = CreateIngredientGrid(config.ingredients.Count);
 
+        Transform grid = CreateIngredientGrid(config.ingredients.Count);
         foreach (IngredientData ingredient in config.ingredients)
         {
-            if (ingredient == null) continue;
-
-            Button button = UIBuilder.CreateButton(grid, ingredient.ingredientName, ingredient.color, 70, () => ToggleIngredient(ingredient));
-
-            // กรอบสีขาว แสดงเมื่อเลือกวัตถุดิบนี้
-            Outline outline = button.gameObject.AddComponent<Outline>();
-            outline.effectColor = Color.white;
-            outline.effectDistance = new Vector2(6, 6);
-            outline.enabled = false;
-
-            ingredientButtons.Add(ingredient, button);
+            if (ingredient != null) slots.Add(ingredient, CreateIngredientSlot(grid, ingredient));
         }
 
-        brewButton = UIBuilder.CreateButton(panel, "ปรุงยา!", UIColors.Action, 65, Brew);
-        UIBuilder.CreateButton(panel, "<< กลับไปคุยกับลูกค้า", UIColors.Back, 65, () => onBack());
+        // ปุ่มด้านล่าง: ปรุงยา / ตำรายา / กลับ
+        RectTransform buttons = UIBuilder.CreateRow(panel, 65);
+        brewButton = UIBuilder.CreateButton(buttons, "ปรุงยา!", UIColors.Action, 65, Brew);
+        UIBuilder.CreateButton(buttons, "เปิดตำรายา", UIColors.Book, 65, recipeBook.Open);
+        UIBuilder.CreateButton(buttons, "<< กลับไปถาม", UIColors.Back, 65, () => onBack());
 
-        dialogueBox.ShowMessage("เลือกวัตถุดิบ " + config.ingredientsPerPotion + " อย่างที่น่าจะช่วยได้ กดซ้ำเพื่อเอาออก");
+        dialogueBox.ShowMessage("เลือกวัตถุดิบ " + config.ingredientsPerPotion + " อย่างที่น่าจะช่วยได้ กดซ้ำเพื่อเอาออก ถ้าจำสูตรไม่ได้ เปิดตำรายาดูได้นะ");
         RefreshUI();
     }
 
-    // ตารางปุ่มวัตถุดิบ 2 คอลัมน์
+    // ตารางช่องวัตถุดิบ
     Transform CreateIngredientGrid(int ingredientCount)
     {
-        const int columns = 2;
-        const float cellHeight = 70;
-        const float gap = 12;
-
         GameObject gridObject = new GameObject("IngredientGrid", typeof(RectTransform), typeof(GridLayoutGroup), typeof(LayoutElement));
         gridObject.transform.SetParent(panel, false);
 
         GridLayoutGroup grid = gridObject.GetComponent<GridLayoutGroup>();
         grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        grid.constraintCount = columns;
-        grid.cellSize = new Vector2(465, cellHeight);
-        grid.spacing = new Vector2(gap, gap);
+        grid.constraintCount = Columns;
+        grid.cellSize = new Vector2(CellWidth, CellHeight);
+        grid.spacing = new Vector2(Gap, Gap);
         grid.childAlignment = TextAnchor.UpperCenter;
 
-        int rows = (ingredientCount + columns - 1) / columns;
-        float height = rows * cellHeight + (rows - 1) * gap;
-        gridObject.GetComponent<LayoutElement>().preferredHeight = height;
-        gridObject.GetComponent<LayoutElement>().minHeight = height;
+        int rows = (ingredientCount + Columns - 1) / Columns;
+        float height = rows * CellHeight + (rows - 1) * Gap;
+        LayoutElement layout = gridObject.GetComponent<LayoutElement>();
+        layout.minHeight = height;
+        layout.preferredHeight = height;
 
         return gridObject.transform;
+    }
+
+    // ช่องวัตถุดิบ: กรอบ + รูปวัตถุดิบ (กดได้) และชื่อด้านล่าง
+    IngredientSlot CreateIngredientSlot(Transform grid, IngredientData ingredient)
+    {
+        GameObject cell = new GameObject(ingredient.name, typeof(RectTransform));
+        cell.transform.SetParent(grid, false);
+
+        Button button = UIBuilder.CreateButton(cell.transform, "", UIColors.Slot, 0, () => ToggleIngredient(ingredient));
+        RectTransform buttonRect = button.GetComponent<RectTransform>();
+        buttonRect.anchorMin = new Vector2(0.5f, 1);
+        buttonRect.anchorMax = new Vector2(0.5f, 1);
+        buttonRect.pivot = new Vector2(0.5f, 1);
+        buttonRect.sizeDelta = new Vector2(SlotSize, SlotSize);
+        buttonRect.anchoredPosition = Vector2.zero;
+
+        IngredientSlot slot = new IngredientSlot();
+        slot.frame = button.image;
+        slot.frame.preserveAspect = true;
+        UIBuilder.SetSprite(slot.frame, config.ingredientSlot, UIColors.Slot);
+
+        // รูปวัตถุดิบอยู่ด้านในกรอบ
+        Image icon = UIBuilder.CreateImage(button.transform, "Icon", ingredient.icon, ingredient.color);
+        icon.rectTransform.offsetMin = new Vector2(24, 24);
+        icon.rectTransform.offsetMax = new Vector2(-24, -24);
+
+        // กรอบเรืองแสงแบบง่าย ใช้เมื่อไม่มีรูปกรอบตอนเลือก
+        slot.outline = button.gameObject.AddComponent<Outline>();
+        slot.outline.effectColor = UIColors.Highlight;
+        slot.outline.effectDistance = new Vector2(6, 6);
+        slot.outline.enabled = false;
+
+        slot.nameText = UIBuilder.CreateText(cell.transform, ingredient.ingredientName, 26, Color.white, TextAnchor.LowerCenter);
+        slot.nameText.rectTransform.offsetMin = new Vector2(0, 0);
+        slot.nameText.rectTransform.offsetMax = new Vector2(0, 0);
+
+        return slot;
     }
 
     void ToggleIngredient(IngredientData ingredient)
@@ -112,13 +156,18 @@ public class CraftingPanel : MonoBehaviour
     {
         titleText.text = "เลือกวัตถุดิบ (" + selectedIngredients.Count + "/" + config.ingredientsPerPotion + ")";
 
-        foreach (KeyValuePair<IngredientData, Button> pair in ingredientButtons)
+        foreach (KeyValuePair<IngredientData, IngredientSlot> pair in slots)
         {
             bool isSelected = selectedIngredients.Contains(pair.Key);
-            pair.Value.GetComponent<Outline>().enabled = isSelected;
-            pair.Value.GetComponentInChildren<Text>().text = isSelected
-                ? pair.Key.ingredientName + "  (เลือกแล้ว)"
-                : pair.Key.ingredientName;
+            IngredientSlot slot = pair.Value;
+
+            if (config.ingredientSlotSelected != null)
+                UIBuilder.SetSprite(slot.frame, isSelected ? config.ingredientSlotSelected : config.ingredientSlot, UIColors.Slot);
+            else
+                slot.outline.enabled = isSelected;
+
+            slot.nameText.color = isSelected ? UIColors.Highlight : Color.white;
+            slot.nameText.fontStyle = isSelected ? FontStyle.Bold : FontStyle.Normal;
         }
 
         brewButton.interactable = selectedIngredients.Count == config.ingredientsPerPotion;
@@ -130,16 +179,19 @@ public class CraftingPanel : MonoBehaviour
         RecipeData brewed = FindRecipe(selectedIngredients);
 
         UIBuilder.ClearChildren(panel);
-        UIBuilder.CreateLabel(panel, "ปรุงเสร็จแล้ว!", 36, 60);
+        UIBuilder.CreateLabel(panel, "ปรุงเสร็จแล้ว!", 36, 50);
+
+        Sprite potionSprite = brewed != null ? brewed.potionIcon : config.failedPotionIcon;
+        if (potionSprite != null) UIBuilder.CreateLayoutImage(panel, potionSprite, Color.white, 170, 170);
 
         if (brewed != null)
         {
-            UIBuilder.CreateLabel(panel, "ได้ " + brewed.potionName, 32, 60);
-            UIBuilder.CreateLabel(panel, brewed.effectDescription, 26, 100);
+            UIBuilder.CreateLabel(panel, "ได้ " + brewed.potionName, 32, 50);
+            UIBuilder.CreateLabel(panel, brewed.effectDescription, 26, 70);
         }
         else
         {
-            UIBuilder.CreateLabel(panel, "ยาออกมาเป็นสีขุ่น ๆ ดูไม่ตรงสูตรไหนเลย", 30, 100);
+            UIBuilder.CreateLabel(panel, "ยาออกมาเป็นสีขุ่น ๆ ดูไม่ตรงสูตรไหนเลย", 30, 70);
         }
 
         UIBuilder.CreateButton(panel, "ยื่นยาให้ลูกค้า", UIColors.Action, 70, () => onPotionReady(brewed));

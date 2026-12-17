@@ -26,4 +26,14 @@ public class GameConfig : ScriptableObject
     public string badEndingTitle;
     [TextArea(2, 5)]
     public List<string> badEndingLines = new List<string>();
+
+    [Header("ภาพประกอบ (เว้นว่างได้ จะใช้สีแทน)")]
+    public Sprite shopBackground;
+    public Sprite goodEndingImage;
+    public Sprite badEndingImage;
+    public Sprite ingredientSlot;
+    public Sprite ingredientSlotSelected;
+    public Sprite failedPotionIcon;
+    public Sprite recipeBookPage;
+    public Sprite closeIcon;
 }

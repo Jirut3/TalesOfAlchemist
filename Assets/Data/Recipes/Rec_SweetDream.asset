@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Rec_SweetDream
   m_EditorClassIdentifier: Assembly-CSharp::RecipeData
   potionName: "\u0E22\u0E32\u0E2B\u0E25\u0E31\u0E1A\u0E1D\u0E31\u0E19\u0E14\u0E35"
-  potionIcon: {fileID: 0}
+  potionIcon: {fileID: 3289828087840536773, guid: ab61a0a13db192b469cac02011ce90d4, type: 3}
   ingredients:
   - {fileID: 11400000, guid: 83f0a099b5b111d4ea1f0d42e7a1c326, type: 2}
   - {fileID: 11400000, guid: 90f2ba866e7e3af419fe531725f0e385, type: 2}

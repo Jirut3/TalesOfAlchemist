@@ -5,40 +5,45 @@ using UnityEngine.UI;
 public class CustomerView : MonoBehaviour
 {
     Image portraitImage;
+    GameObject namePlate;
     Text nameText;
+    CustomerData customer;
 
     public void Build(Transform canvas)
     {
-        RectTransform portrait = UIBuilder.CreatePanel(canvas, "CustomerPortrait", Color.white, new Vector2(0.10f, 0.45f), new Vector2(0.35f, 0.88f));
-        portraitImage = portrait.GetComponent<Image>();
+        RectTransform portraitArea = UIBuilder.CreatePanel(canvas, "CustomerArea", Color.clear, new Vector2(0.05f, 0.42f), new Vector2(0.40f, 0.91f));
+        portraitImage = UIBuilder.CreateImage(portraitArea, "Portrait", null, Color.white);
 
-        RectTransform nameArea = UIBuilder.CreatePanel(canvas, "CustomerName", Color.clear, new Vector2(0.03f, 0.35f), new Vector2(0.42f, 0.45f));
-        nameText = UIBuilder.CreateText(nameArea, "", 34, Color.white, TextAnchor.MiddleCenter);
+        RectTransform plate = UIBuilder.CreatePanel(canvas, "CustomerName", UIColors.Panel, new Vector2(0.08f, 0.34f), new Vector2(0.37f, 0.42f));
+        namePlate = plate.gameObject;
+        nameText = UIBuilder.CreateText(plate, "", 34, Color.white, TextAnchor.MiddleCenter);
 
         Hide();
     }
 
-    public void Show(CustomerData customer)
+    // ลูกค้าเข้าร้าน: ใช้รูปของสถานการณ์ ถ้าไม่มีใช้รูปปกติ
+    public void Show(CustomerData newCustomer, CustomerSituation situation)
     {
+        customer = newCustomer;
         portraitImage.gameObject.SetActive(true);
+        namePlate.SetActive(true);
 
-        if (customer.portrait != null)
-        {
-            portraitImage.sprite = customer.portrait;
-            portraitImage.color = Color.white;
-        }
-        else
-        {
-            portraitImage.sprite = null;
-            portraitImage.color = customer.placeholderColor;
-        }
+        Sprite sprite = situation.portrait != null ? situation.portrait : customer.portrait;
+        UIBuilder.SetSprite(portraitImage, sprite, customer.placeholderColor);
 
         nameText.text = "<b>" + customer.customerName + "</b>\n<size=24>" + customer.title + "</size>";
+    }
+
+    // เปลี่ยนสีหน้าตามผลยา (ถ้ามีรูปอารมณ์นั้น)
+    public void ShowReaction(bool isHappy)
+    {
+        Sprite sprite = isHappy ? customer.happyPortrait : customer.sadPortrait;
+        if (sprite != null) UIBuilder.SetSprite(portraitImage, sprite, customer.placeholderColor);
     }
 
     public void Hide()
     {
         portraitImage.gameObject.SetActive(false);
-        nameText.text = "";
+        namePlate.SetActive(false);
     }
 }

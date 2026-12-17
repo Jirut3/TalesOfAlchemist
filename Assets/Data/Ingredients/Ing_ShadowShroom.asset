@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Ing_ShadowShroom
   m_EditorClassIdentifier: Assembly-CSharp::IngredientData
   ingredientName: "\u0E40\u0E2B\u0E47\u0E14\u0E40\u0E07\u0E32"
-  icon: {fileID: 0}
+  icon: {fileID: 325424488067720430, guid: 8d53d607a0e5c764d9ec9031478ea99b, type: 3}
   color: {r: 0.45, g: 0.25, b: 0.6, a: 1}
   description: "\u0E40\u0E2B\u0E47\u0E14\u0E08\u0E32\u0E01\u0E16\u0E49\u0E33\u0E25\u0E36\u0E01
     \u0E40\u0E19\u0E37\u0E49\u0E2D\u0E40\u0E22\u0E47\u0E19\u0E08\u0E31\u0E14 \u0E0A\u0E48\u0E27\u0E22\u0E14\u0E31\u0E1A\u0E23\u0E49\u0E2D\u0E19

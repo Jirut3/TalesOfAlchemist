@@ -20,6 +20,9 @@ public class CustomerSituation
     // ชื่อไว้ดูเองใน Inspector ไม่แสดงในเกม
     public string situationName;
 
+    // รูปลูกค้าในสถานการณ์นี้ (เช่น ตัวแข็ง มีผ้าพันแผล) เว้นว่างได้ จะใช้รูปปกติของลูกค้าแทน
+    public Sprite portrait;
+
     // บทพูดตอนเข้าร้านเล่าปัญหา (1 ช่อง = 1 บรรทัดที่แสดง)
     [TextArea(2, 5)]
     public List<string> introLines = new List<string>();
@@ -49,7 +52,10 @@ public class CustomerData : ScriptableObject
     // ฉายาหรืออาชีพ แสดงใต้ชื่อ เช่น "นายพรานจากเขาเหนือ"
     public string title;
 
+    // รูปปกติ, รูปตอนดีใจ (ได้ยาถูก), รูปตอนผิดหวัง (ได้ยาผิด) เว้นว่างได้
     public Sprite portrait;
+    public Sprite happyPortrait;
+    public Sprite sadPortrait;
 
     // สีของสี่เหลี่ยมที่ใช้แทนรูป ตอนยังไม่มีภาพจริง
     public Color placeholderColor = new Color(0.35f, 0.55f, 0.75f);
