@@ -11,6 +11,8 @@ public class GameConfig : ScriptableObject
     public string gameTitle = "Tales of Alchemist";
     public Sprite menuBackground;
     public Sprite titleRibbon;
+    public string versionText = "Prototype v0.1";
+    [TextArea(2, 5)] public string creditText = "พัฒนาโดย\nนายจิรัฏฐ์ ผูมีคุณ\n662110122";
 
     [Header("ธีม UI (ใช้ทั้งเกม เว้นว่างได้ จะใช้สีแทน)")]
     public Sprite menuButton;       // ปุ่มปกติ

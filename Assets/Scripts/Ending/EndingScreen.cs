@@ -56,6 +56,14 @@ public class EndingScreen : MonoBehaviour
         return PlayerPrefs.GetInt(isGoodEnding ? GoodEndingKey : BadEndingKey, 0) == 1;
     }
 
+    // ลบบันทึกฉากจบทั้งหมด (ปุ่มในหน้าตั้งค่า)
+    public static void ResetUnlocks()
+    {
+        PlayerPrefs.DeleteKey(GoodEndingKey);
+        PlayerPrefs.DeleteKey(BadEndingKey);
+        PlayerPrefs.Save();
+    }
+
     public static int UnlockedCount()
     {
         int count = 0;

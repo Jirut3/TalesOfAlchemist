@@ -46,6 +46,10 @@ public static class UIBuilder
         text.color = primary ? UIColors.Highlight : Color.white;
         AddTextOutline(text);
 
+        // เว้นขอบให้ตัวหนังสือไม่ทับกรอบปุ่ม (ข้อความยาวจะย่อลงเองแทน)
+        text.rectTransform.offsetMin = new Vector2(28, 8);
+        text.rectTransform.offsetMax = new Vector2(-28, -8);
+
         if (buttonSprite != null)
         {
             SetSprite(button.image, buttonSprite, Color.white);
@@ -258,20 +262,70 @@ public static class UIBuilder
         Text text = go.GetComponent<Text>();
         text.font = font;
         text.text = content;
-        text.fontSize = size;
         text.color = color;
         text.alignment = alignment;
         text.horizontalOverflow = HorizontalWrapMode.Wrap;
-        text.verticalOverflow = VerticalWrapMode.Overflow;
+        text.verticalOverflow = VerticalWrapMode.Truncate;
         text.raycastTarget = false;
+        SetFontSize(text, size);
 
         return text;
+    }
+
+    // ตั้งขนาดตัวอักษร: ถ้าข้อความยาวเกินกรอบ ตัวอักษรจะย่อลงเองให้พอดี (Best Fit)
+    // ย่อได้เหลือเล็กสุดราว 60% ของขนาดที่ตั้งไว้
+    public static void SetFontSize(Text text, int size)
+    {
+        text.fontSize = size;
+        text.resizeTextForBestFit = true;
+        text.resizeTextMaxSize = size;
+        text.resizeTextMinSize = Mathf.Max(14, Mathf.RoundToInt(size * 0.6f));
+    }
+
+    // แถบเลื่อนค่า 0 ถึง 1 (ใช้ปรับความดังเสียง) ขยายเต็มพื้นที่ของ parent
+    public static Slider CreateSlider(Transform parent, float value, UnityAction<float> onChanged)
+    {
+        GameObject go = new GameObject("Slider", typeof(RectTransform), typeof(Slider));
+        go.transform.SetParent(parent, false);
+        RectTransform rect = go.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+
+        // ราง (คลิกตรงไหนของรางก็ได้) และแถบสีที่เติมตามค่า
+        RectTransform track = CreatePanel(go.transform, "Track", new Color(0.25f, 0.15f, 0.10f, 0.85f), new Vector2(0, 0.35f), new Vector2(1, 0.65f));
+        track.GetComponent<Image>().raycastTarget = true;
+        RectTransform fillArea = CreatePanel(go.transform, "FillArea", Color.clear, new Vector2(0, 0.35f), new Vector2(1, 0.65f));
+        RectTransform fill = CreatePanel(fillArea, "Fill", UIColors.Highlight, Vector2.zero, Vector2.one);
+
+        // ปุ่มจับสำหรับลาก
+        RectTransform handleArea = CreatePanel(go.transform, "HandleArea", Color.clear, Vector2.zero, Vector2.one);
+        handleArea.offsetMin = new Vector2(16, 0);
+        handleArea.offsetMax = new Vector2(-16, 0);
+        RectTransform handle = CreatePanel(handleArea, "Handle", UIColors.Action, Vector2.zero, new Vector2(0, 1));
+        handle.sizeDelta = new Vector2(32, 0);
+        Image handleImage = handle.GetComponent<Image>();
+        handleImage.raycastTarget = true;
+        Outline handleOutline = handle.gameObject.AddComponent<Outline>();
+        handleOutline.effectColor = UIColors.Highlight;
+        handleOutline.effectDistance = new Vector2(2, -2);
+
+        Slider slider = go.GetComponent<Slider>();
+        slider.fillRect = fill;
+        slider.handleRect = handle;
+        slider.targetGraphic = handleImage;
+        slider.value = value;
+        slider.onValueChanged.AddListener(onChanged);
+        return slider;
     }
 
     // ข้อความสำหรับใส่ในแผงที่เรียงของจากบนลงล่าง
     public static Text CreateLabel(Transform parent, string content, int size, float height)
     {
         Text text = CreateText(parent, content, size, Color.white, TextAnchor.MiddleCenter);
+        text.rectTransform.offsetMin = new Vector2(10, 0); // ใช้ความสูงเต็มที่ ตัวอักษรจะได้ไม่ถูกย่อโดยไม่จำเป็น
+        text.rectTransform.offsetMax = new Vector2(-10, 0);
         SetHeight(text.gameObject, height);
         return text;
     }

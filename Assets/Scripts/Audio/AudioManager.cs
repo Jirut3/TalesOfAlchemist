@@ -10,6 +10,10 @@ public class AudioManager : MonoBehaviour
     const float MusicFadeOut = 1.5f;
     const float MusicSwitchFade = 0.8f;
 
+    // ความดังที่ผู้เล่นตั้งไว้ในหน้าตั้งค่า (เก็บในเครื่อง อยู่ข้ามการปิดเกม)
+    const string MusicVolumeKey = "TalesOfAlchemist.MusicVolume";
+    const string SfxVolumeKey = "TalesOfAlchemist.SfxVolume";
+
     GameConfig config;
     AudioSource sfxSource;
     AudioSource musicSource;
@@ -19,6 +23,10 @@ public class AudioManager : MonoBehaviour
     // อยู่หน้าเมนูหลักหรือไม่ (ใช้เลือกเสียงคลิก)
     public bool isInMenu;
 
+    // ความดัง 0 ถึง 1 (ค่าเริ่มต้นมาจาก GameConfig)
+    public float musicVolume { get; private set; }
+    public float sfxVolume { get; private set; }
+
     public void Setup(GameConfig gameConfig)
     {
         config = gameConfig;
@@ -26,7 +34,31 @@ public class AudioManager : MonoBehaviour
         musicSource = CreateSource();
         brewingSource = CreateSource();
 
+        musicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, config.musicVolume);
+        sfxVolume = PlayerPrefs.GetFloat(SfxVolumeKey, config.sfxVolume);
+
         UIBuilder.onButtonClick = PlayButtonClick;
+    }
+
+    // ---------- ปรับความดัง (เรียกจากหน้าตั้งค่า) ----------
+
+    public void SetMusicVolume(float volume)
+    {
+        musicVolume = volume;
+        PlayerPrefs.SetFloat(MusicVolumeKey, volume);
+    }
+
+    public void SetSfxVolume(float volume)
+    {
+        sfxVolume = volume;
+        brewingSource.volume = volume;
+        PlayerPrefs.SetFloat(SfxVolumeKey, volume);
+    }
+
+    // บันทึกค่าลงเครื่อง (เรียกตอนปิดหน้าตั้งค่า)
+    public void SaveVolume()
+    {
+        PlayerPrefs.Save();
     }
 
     AudioSource CreateSource()
@@ -40,7 +72,7 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySfx(AudioClip clip)
     {
-        if (clip != null) sfxSource.PlayOneShot(clip, config.sfxVolume);
+        if (clip != null) sfxSource.PlayOneShot(clip, sfxVolume);
     }
 
     void PlayButtonClick()
@@ -53,7 +85,7 @@ public class AudioManager : MonoBehaviour
     {
         if (config.brewingSound == null) return;
         brewingSource.clip = config.brewingSound;
-        brewingSource.volume = config.sfxVolume;
+        brewingSource.volume = sfxVolume;
         brewingSource.Play();
     }
 
@@ -97,10 +129,14 @@ public class AudioManager : MonoBehaviour
             musicSource.clip = clip;
             musicSource.volume = 0f;
             musicSource.Play();
-            yield return FadeVolume(musicSource, 0f, config.musicVolume, fadeIn, false);
+            yield return FadeVolume(musicSource, 0f, musicVolume, fadeIn, false);
 
+            // ระหว่างเล่น ความดังตามแถบเลื่อนในหน้าตั้งค่าทันที
             while (musicSource.isPlaying && musicSource.time < clip.length - fadeOut)
+            {
+                musicSource.volume = musicVolume;
                 yield return null;
+            }
 
             yield return FadeVolume(musicSource, musicSource.volume, 0f, fadeOut, true);
         }

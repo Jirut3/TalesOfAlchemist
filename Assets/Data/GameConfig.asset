@@ -16,6 +16,9 @@ MonoBehaviour:
   gameTitle: Tales of Alchemist
   menuBackground: {fileID: 21300000, guid: 5dbeffd671b130e45b6fb45c2142a7de, type: 3}
   titleRibbon: {fileID: 21300000, guid: 6809c72ca89d1a54a93c1329d0fb8d9e, type: 3}
+  versionText: Prototype v0.1
+  creditText: "\u0E1E\u0E31\u0E12\u0E19\u0E32\u0E42\u0E14\u0E22\n\u0E19\u0E32\u0E22\u0E08\u0E34\u0E23\u0E31\u0E0F\u0E10\u0E4C
+    \u0E1C\u0E39\u0E21\u0E35\u0E04\u0E38\u0E13\n662110122"
   menuButton: {fileID: 21300000, guid: 8a0f2a1f2dae9034c837331026977131, type: 3}
   buttonHover: {fileID: 21300000, guid: 900d66cf7403da142b0352c4a7609f54, type: 3}
   buttonPressed: {fileID: 21300000, guid: ad74fc477e9e4f240a03204d8682a332, type: 3}

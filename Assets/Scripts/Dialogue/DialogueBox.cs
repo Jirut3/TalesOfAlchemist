@@ -33,7 +33,7 @@ public class DialogueBox : MonoBehaviour
         boxRect.offsetMax = Vector2.zero;
 
         dialogueText = boxButton.GetComponentInChildren<Text>();
-        dialogueText.fontSize = 34;
+        UIBuilder.SetFontSize(dialogueText, 34);
         dialogueText.alignment = TextAnchor.UpperLeft;
         dialogueText.lineSpacing = 1.1f;
         dialogueText.rectTransform.offsetMin = new Vector2(60, 50);

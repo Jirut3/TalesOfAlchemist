@@ -132,7 +132,7 @@ public class GameManager : MonoBehaviour
         dialogueBox.Build(canvas);
 
         mainMenu = gameObject.AddComponent<MainMenu>();
-        mainMenu.Build(canvas, config, StartGame);
+        mainMenu.Build(canvas, config, audioManager, StartGame);
 
         // ตำรายาเปิดทับทุกอย่าง
         recipeBook = gameObject.AddComponent<RecipeBook>();
@@ -249,7 +249,7 @@ public class GameManager : MonoBehaviour
                 button.image.color = UIColors.Asked;
                 button.GetComponentInChildren<Text>().color = new Color(0.8f, 0.8f, 0.8f);
             });
-            button.GetComponentInChildren<Text>().fontSize = 28;
+            UIBuilder.SetFontSize(button.GetComponentInChildren<Text>(), 28);
         }
 
         UIBuilder.CreateThemedButton(choicePanel, "พอแล้ว ไปปรุงยา >>", true, 70, OpenCrafting);
