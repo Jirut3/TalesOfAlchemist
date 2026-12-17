@@ -10,6 +10,20 @@ public static class UIBuilder
     // ฟอนต์ที่ใช้กับข้อความทั้งหมด ต้องตั้งค่าก่อนเรียกฟังก์ชันอื่น
     public static Font font;
 
+    // เสียงคลิกของทุกปุ่ม (AudioManager ตั้งค่าให้)
+    public static UnityAction onButtonClick;
+
+    public static void PlayClickSound()
+    {
+        if (onButtonClick != null) onButtonClick();
+    }
+
+    // ปิดเสียงคลิกของปุ่มที่มีเสียงเฉพาะของตัวเอง (เช่น ช่องวัตถุดิบ ปุ่มปรุงยา)
+    public static void MuteClickSound(Button button)
+    {
+        button.onClick.RemoveListener(PlayClickSound);
+    }
+
     // ธีม: รูปปุ่มและกรอบแผง (ถ้าเป็น null จะใช้สีแทน)
     static Sprite buttonSprite;
     static Sprite buttonHoverSprite;
@@ -271,6 +285,7 @@ public static class UIBuilder
         SetHeight(go, height);
 
         Button button = go.GetComponent<Button>();
+        button.onClick.AddListener(PlayClickSound);
         button.onClick.AddListener(onClick);
 
         CreateText(go.transform, label, 30, ReadableTextColor(color), TextAnchor.MiddleCenter);

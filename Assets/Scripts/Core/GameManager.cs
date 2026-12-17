@@ -1,11 +1,19 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 // ควบคุมลำดับของเกม: คิวลูกค้า, คะแนนรวม, ตัดสินฉากจบ
 // เมนูหลัก → ลูกค้าเข้าร้าน (สุ่มสถานการณ์) → เล่าปัญหา → ถามคำถาม → ปรุงยา → ยื่นยา → ลูกค้าคนถัดไป → ฉากจบ → เล่นอีกครั้ง / เมนูหลัก
+// การเปลี่ยนหน้าจอใช้ Coroutine (IEnumerator) เพื่อรอเฟดภาพ/เสียงให้เสร็จก่อนทำขั้นต่อไป
 public class GameManager : MonoBehaviour
 {
+    // เวลาของการเฟดและจังหวะต่าง ๆ (วินาที)
+    const float ScreenFadeTime = 0.8f;
+    const float CustomerFadeTime = 0.8f;
+    const float DoorBellWait = 1.2f;   // หลังกระดิ่งดัง ก่อนลูกค้าปรากฏ
+    const float DrinkWait = 1.5f;      // ลูกค้าดื่มยา ก่อนแสดงผล
+
     [Tooltip("ข้อมูลเกมทั้งหมด (ลูกค้า วัตถุดิบ สูตรยา เกณฑ์คะแนน)")]
     public GameConfig config;
 
@@ -19,6 +27,8 @@ public class GameManager : MonoBehaviour
     CraftingPanel craftingPanel;
     RecipeBook recipeBook;
     EndingScreen endingScreen;
+    AudioManager audioManager;
+    ScreenFader screenFader;
 
     // UI ที่ GameManager ดูแลเอง
     Image backgroundImage;
@@ -43,7 +53,11 @@ public class GameManager : MonoBehaviour
             : Font.CreateDynamicFontFromOSFont(new[] { "Leelawadee UI", "Tahoma" }, 32);
         UIBuilder.SetTheme(config);
 
+        audioManager = gameObject.AddComponent<AudioManager>();
+        audioManager.Setup(config);
+
         BuildUI();
+        screenFader.SetBlack(); // เปิดเกมจากจอดำ แล้วค่อยเฟดเข้าเมนู
         ShowMainMenu();
     }
 
@@ -120,12 +134,16 @@ public class GameManager : MonoBehaviour
         mainMenu = gameObject.AddComponent<MainMenu>();
         mainMenu.Build(canvas, config, StartGame);
 
-        // ตำรายาสร้างทีหลังสุด เพื่อให้เปิดทับทุกอย่าง
+        // ตำรายาเปิดทับทุกอย่าง
         recipeBook = gameObject.AddComponent<RecipeBook>();
         recipeBook.Build(canvas, config);
 
+        // ม่านเฟดจอดำ อยู่บนสุดจริง ๆ
+        screenFader = gameObject.AddComponent<ScreenFader>();
+        screenFader.Build(canvas);
+
         craftingPanel = gameObject.AddComponent<CraftingPanel>();
-        craftingPanel.Setup(choicePanel, dialogueBox, recipeBook, config);
+        craftingPanel.Setup(choicePanel, dialogueBox, recipeBook, audioManager, config);
     }
 
     // เปลี่ยนภาพพื้นหลัง (ถ้าไม่มีภาพ ใช้สีพื้นแทน)
@@ -145,39 +163,72 @@ public class GameManager : MonoBehaviour
 
     void ShowMainMenu()
     {
+        StartCoroutine(ShowMainMenuRoutine());
+    }
+
+    // จอมืด → เปลี่ยนเป็นหน้าเมนู + เปิดเพลงเมนู → จอสว่าง
+    IEnumerator ShowMainMenuRoutine()
+    {
+        yield return screenFader.FadeOut(ScreenFadeTime);
+
         gameScreen.SetActive(false);
         endingScreen.Hide();
         dialogueBox.SetVisible(false);
         SetBackground(config.menuBackground);
         mainMenu.Show();
+        audioManager.isInMenu = true;
+        audioManager.PlayMusic(config.menuMusic); // เพลงฉากจบ (ถ้ามี) จะเฟดออกก่อน
+
+        yield return screenFader.FadeIn(ScreenFadeTime);
     }
 
     // ---------- ขั้นตอนของเกม ----------
 
     void StartGame()
     {
+        StartCoroutine(StartGameRoutine());
+    }
+
+    // ปิดเพลง + จอมืด → เข้าหน้าร้าน (ยังไม่มีลูกค้า) → จอสว่าง → ลูกค้าคนแรกเข้าร้าน
+    IEnumerator StartGameRoutine()
+    {
+        audioManager.isInMenu = false;
+        audioManager.StopMusic();
+        yield return screenFader.FadeOut(ScreenFadeTime);
+
         mainMenu.Hide();
         endingScreen.Hide();
         gameScreen.SetActive(true);
         dialogueBox.SetVisible(true);
+        dialogueBox.ShowMessage("");
         SetBackground(config.shopBackground);
 
         customerIndex = 0;
         totalScore = 0;
         results.Clear();
-        StartCustomer();
+        UpdateTopBar();
+        UIBuilder.ClearChildren(choicePanel);
+
+        yield return screenFader.FadeIn(ScreenFadeTime);
+        yield return CustomerEnters();
     }
 
-    // ลูกค้าเข้าร้าน: สุ่มสถานการณ์ 1 แบบ แล้วเล่าปัญหา
-    void StartCustomer()
+    // ลูกค้าเข้าร้าน: กระดิ่งดัง → รอสักครู่ → ลูกค้าค่อย ๆ ปรากฏ → เล่าปัญหา
+    // สุ่มสถานการณ์ของลูกค้า 1 แบบ
+    IEnumerator CustomerEnters()
     {
         currentCustomer = config.customers[customerIndex];
         int randomIndex = Random.Range(0, currentCustomer.situations.Count);
         currentSituation = currentCustomer.situations[randomIndex];
 
         UpdateTopBar();
-        customerView.Show(currentCustomer, currentSituation);
         UIBuilder.ClearChildren(choicePanel);
+        dialogueBox.ShowMessage("<i>กริ๊ง~ เสียงกระดิ่งหน้าร้านดังขึ้น มีลูกค้าเข้ามาแล้ว</i>");
+        audioManager.PlaySfx(config.doorBellSound);
+        yield return new WaitForSeconds(DoorBellWait);
+
+        customerView.Show(currentCustomer, currentSituation);
+        yield return customerView.FadeIn(CustomerFadeTime);
         dialogueBox.ShowLines(currentSituation.introLines, ShowQuestions, currentCustomer.customerName);
     }
 
@@ -210,14 +261,29 @@ public class GameManager : MonoBehaviour
         craftingPanel.Open(DeliverPotion, ShowQuestions);
     }
 
-    // ยื่นยาให้ลูกค้า: ถ้าตรงกับสถานการณ์ได้คะแนน
     void DeliverPotion(RecipeData brewed)
     {
+        StartCoroutine(DeliverPotionRoutine(brewed));
+    }
+
+    // ยื่นยาให้ลูกค้า: ลูกค้าดื่ม → ถ้าตรงกับสถานการณ์ได้คะแนน (เสียงเหรียญ) ถ้าผิดลูกค้าผิดหวัง
+    IEnumerator DeliverPotionRoutine(RecipeData brewed)
+    {
+        UIBuilder.ClearChildren(choicePanel);
+        audioManager.PlaySfx(config.deliverSound);
+        dialogueBox.ShowMessage("<i>" + currentCustomer.customerName + "รับยาไปเปิดดื่ม...</i>");
+        yield return new WaitForSeconds(DrinkWait);
+
         bool isCorrect = brewed == currentSituation.correctRecipe;
         if (isCorrect)
         {
             totalScore += currentCustomer.scoreIfCorrect;
             UpdateTopBar();
+            audioManager.PlaySfx(config.coinSound);
+        }
+        else
+        {
+            audioManager.PlaySfx(config.wrongSound);
         }
 
         // จดผลไว้สรุปตอนฉากจบ
@@ -230,7 +296,6 @@ public class GameManager : MonoBehaviour
 
         customerView.ShowReaction(isCorrect);
         List<string> reaction = isCorrect ? currentSituation.correctPotionLines : currentSituation.wrongPotionLines;
-        UIBuilder.ClearChildren(choicePanel);
         dialogueBox.ShowLines(reaction, () => ShowCustomerResult(isCorrect), currentCustomer.customerName);
     }
 
@@ -247,29 +312,44 @@ public class GameManager : MonoBehaviour
 
         bool isLastCustomer = customerIndex == config.customers.Count - 1;
         UIBuilder.CreateThemedButton(choicePanel, isLastCustomer ? "ปิดร้าน >>" : "ลูกค้าคนถัดไป >>", true, 70, NextCustomer);
-        dialogueBox.ShowMessage(currentCustomer.customerName + "เดินออกจากร้านไปแล้ว");
+        dialogueBox.ShowMessage("<i>" + currentCustomer.customerName + "โบกมือลา แล้วเดินออกจากร้านไป</i>");
     }
 
     void NextCustomer()
     {
+        StartCoroutine(NextCustomerRoutine());
+    }
+
+    // ลูกค้าคนเดิมค่อย ๆ หายไป → คนถัดไปเข้าร้าน หรือไปฉากจบถ้าครบแล้ว
+    IEnumerator NextCustomerRoutine()
+    {
+        UIBuilder.ClearChildren(choicePanel);
+        yield return customerView.FadeOut(CustomerFadeTime);
+
         customerIndex++;
         if (customerIndex < config.customers.Count)
-            StartCustomer();
+            yield return CustomerEnters();
         else
-            ShowEnding();
+            yield return ShowEnding();
     }
 
     // ---------- ฉากจบ ----------
 
-    // ภาพฉากจบเต็มจอ + ชื่อฉากจบ → บทบรรยาย → บทสรุปการตัดสินใจ
-    void ShowEnding()
+    // จอมืด → ภาพฉากจบเต็มจอ + ชื่อฉากจบ + เพลงฉากจบ → บทบรรยาย → บทสรุปการตัดสินใจ
+    IEnumerator ShowEnding()
     {
         bool passed = totalScore >= config.passScore;
         EndingScreen.Unlock(passed);
 
+        yield return screenFader.FadeOut(ScreenFadeTime);
+
         gameScreen.SetActive(false);
         SetBackground(passed ? config.goodEndingImage : config.badEndingImage);
         endingScreen.ShowTitle(passed);
+        dialogueBox.ShowMessage("");
+        audioManager.PlayMusic(passed ? config.happyEndingMusic : config.badEndingMusic);
+
+        yield return screenFader.FadeIn(ScreenFadeTime);
 
         List<string> endingLines = passed ? config.goodEndingLines : config.badEndingLines;
         dialogueBox.ShowLines(endingLines, ShowEndingSummary);

@@ -18,6 +18,8 @@
 - `UI/UIBuilder` คือฟังก์ชันช่วยสร้าง UI และ `UI/UIColors` คือสีที่ใช้ร่วมกัน
 - `Crafting/RecipeBook` คือหน้าต่างตำรายา เปิดทับจอจากปุ่มในหน้าเลือกวัตถุดิบ
 - หน้าจอมี 3 แบบ สลับโดย GameManager: `Menu/MainMenu` (เริ่มเกม วิธีเล่น ออก) → หน้าร้าน (`gameScreen`) → `Ending/EndingScreen` (ชื่อฉากจบ บทสรุปการตัดสินใจจาก `CustomerResult` เล่นอีกครั้ง / กลับเมนู) กล่องบทพูดใช้ร่วมกันทั้งหน้าร้านและฉากจบ
+- เสียง: `Audio/AudioManager` (เพลงเฟดเข้า-ออกและวนเอง, เสียงประกอบ) ไฟล์อยู่ใน `Assets/Audio/` ผูกเข้า GameConfig ด้วย Create Sample Data ทุกปุ่มที่สร้างผ่าน `UIBuilder.CreateButton` มีเสียงคลิกอัตโนมัติ (หน้าเมนูใช้ SFX_UIClick ในเกมใช้ SFX_Click) ปุ่มที่มีเสียงของตัวเองให้เรียก `UIBuilder.MuteClickSound`
+- การเปลี่ยนหน้าจอใช้ `UI/ScreenFader` (จอดำ) และ Coroutine ใน GameManager
 - ฉากจบที่เคยเห็นแล้วบันทึกด้วย PlayerPrefs (`EndingScreen.Unlock`)
 - ภาพทุกช่องเว้นว่างได้ ถ้าไม่มีภาพจะใช้สีแทน (`UIBuilder.SetSprite`)
 

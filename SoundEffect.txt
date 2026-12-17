@@ -1,0 +1,17 @@
+กดปุ่มทุกปุ่ม	ui click soft	SFX_Click - เสียงคลิ๊กในหน้าเล่นเกมแล้ว หลังMenu
+SFX_UIClick - เสียงกดปุ่มในหน้าMain Menu ในหน้าเปิดเกมจะคลิ๊กมีเสียงเฉพาะ กดUIในหน้าMain Menuเท่านั้น
+ลูกค้าเข้าร้าน	shop door bell	SFX_DoorBell - กดเริ่มเล่นแล้วให้เฟดหน้าจอดำ แล้วมีเสียงนี้ก่อนลูกค้าเข้ามาแล้วค่อยเจอเปิดฉากมาที่ร้าน แล้วลูกค้าคนแรกค่อยโผล่มา
+เลือกวัตถุดิบ	pop หรือ glass clink	SFX_Select
+ใส่วัตถุดิบลงหม้อ / กำลังต้ม	cauldron bubbling	SFX_Brewing
+ปรุงสำเร็จ	magic sparkle chime	SFX_Success - ใช้ทุกยาที่ไม่ใช่ขวดขุ่น
+ปรุงล้มเหลว (ยาสีขุ่น)	poof smoke หรือ fizzle	SFX_Fail - ใช้เฉพาะยาที่ไม่มีสูตรผสม
+ส่งยาให้ลูกค้าเปิดดื่ม 	cork pop	SFX_Deliver
+ได้คะแนน	coin	SFX_Coin
+ลูกค้าผิดหวัง	sad tone short	SFX_Wrong
+เพลงหน้าเมนู	fantasy menu music calm	BGM_Menu - ช่วยเฟดตอนขึ้นเพลง กับเพลงใกล้จบ เพื่อให้Loopเปิดใหม่ได้
+ฉากจบดี	victory jingle fantasy	BGM_HappyEnd - เปิดตอนที่เป็น ฉากจบดี
+ฉากจบร้าย	sad piano short	BGM_BadEnd - เปิดตอนที่เป็น ฉากจบแย่
+
+เสียงไฟในเตา (บรรยากาศ)	fireplace crackle loop	AMB_Fire
+เพลงพื้นหลังในร้าน (วนซ้ำ)	cozy fantasy shop music loop	BGM_Shop
+กดไปบทพูดถัดไป	dialogue blip	SFX_Dialogue

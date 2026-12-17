@@ -24,6 +24,7 @@ public class DialogueBox : MonoBehaviour
         box = boxButton.gameObject;
         box.name = "DialogueBox";
         UIBuilder.StylePanel(boxButton.image);
+        UIBuilder.MuteClickSound(boxButton); // มีเสียงเฉพาะตอนเลื่อนบรรทัดจริง ๆ
 
         RectTransform boxRect = boxButton.GetComponent<RectTransform>();
         boxRect.anchorMin = new Vector2(0.03f, 0.03f);
@@ -108,6 +109,7 @@ public class DialogueBox : MonoBehaviour
     {
         if (lines == null) return;
 
+        UIBuilder.PlayClickSound();
         lineIndex++;
         if (lineIndex < lines.Count)
             dialogueText.text = lines[lineIndex];

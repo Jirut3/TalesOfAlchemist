@@ -125,6 +125,22 @@ public static class SampleDataCreator
         config.failedPotionIcon = LoadSprite(SpriteFolder + "Potions/Potion_Failed.png", config.failedPotionIcon);
         config.recipeBookPage = LoadSprite(SpriteFolder + "UI/UI_Parchment.png", config.recipeBookPage);
         config.closeIcon = LoadSprite(SpriteFolder + "UI/UI_Close.png", config.closeIcon);
+        config.potBrewing = LoadSprite(SpriteFolder + "Props/Pot_Brewing.png", config.potBrewing);
+
+        // เสียง (Assets/Audio)
+        config.menuMusic = LoadSound("BGM_Menu", config.menuMusic);
+        config.happyEndingMusic = LoadSound("BGM_HappyEnd", config.happyEndingMusic);
+        config.badEndingMusic = LoadSound("BGM_BadEnd", config.badEndingMusic);
+        config.clickSound = LoadSound("SFX_Click", config.clickSound);
+        config.uiClickSound = LoadSound("SFX_UIClick", config.uiClickSound);
+        config.doorBellSound = LoadSound("SFX_DoorBell", config.doorBellSound);
+        config.selectSound = LoadSound("SFX_Select", config.selectSound);
+        config.brewingSound = LoadSound("SFX_Brewing", config.brewingSound);
+        config.successSound = LoadSound("SFX_Success", config.successSound);
+        config.failSound = LoadSound("SFX_Fail", config.failSound);
+        config.deliverSound = LoadSound("SFX_Deliver", config.deliverSound);
+        config.coinSound = LoadSound("SFX_Coin", config.coinSound);
+        config.wrongSound = LoadSound("SFX_Wrong", config.wrongSound);
         EditorUtility.SetDirty(config);
 
         AssetDatabase.SaveAssets();
@@ -362,6 +378,13 @@ public static class SampleDataCreator
     {
         Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
         return sprite != null ? sprite : current;
+    }
+
+    // โหลดเสียงจาก Assets/Audio/<ชื่อ>.mp3 ถ้าไม่มีไฟล์ใช้ค่าเดิม
+    static AudioClip LoadSound(string fileName, AudioClip current)
+    {
+        AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/" + fileName + ".mp3");
+        return clip != null ? clip : current;
     }
 
     // โหลดไฟล์เดิมถ้ามี ถ้าไม่มีให้สร้างใหม่

@@ -75,3 +75,19 @@ MonoBehaviour:
   failedPotionIcon: {fileID: 21300000, guid: 33acfa6e4d7ca57418058acf019e110f, type: 3}
   recipeBookPage: {fileID: 21300000, guid: f3fd139a97cfd99459a6f03812dfb519, type: 3}
   closeIcon: {fileID: 21300000, guid: 61382a99dcbadf54f804e92991c97ddc, type: 3}
+  potBrewing: {fileID: 21300000, guid: 583072d49bc2e094289b52a25afea298, type: 3}
+  musicVolume: 0.6
+  menuMusic: {fileID: 8300000, guid: 07a86f430ab138946b319ff33f77e3d5, type: 3}
+  happyEndingMusic: {fileID: 8300000, guid: fae6e768924b64544a35b3914d487334, type: 3}
+  badEndingMusic: {fileID: 8300000, guid: d579c14e6d43fc8419abe3d025e9d9f7, type: 3}
+  sfxVolume: 1
+  clickSound: {fileID: 8300000, guid: 6d9944a693b52664db3cd5a68159bb56, type: 3}
+  uiClickSound: {fileID: 8300000, guid: b3a4b5afef719a44992612a5d49c03a1, type: 3}
+  doorBellSound: {fileID: 8300000, guid: 8830edb9c0307bf489227e7b7ac5c77e, type: 3}
+  selectSound: {fileID: 8300000, guid: c74daa72178fc384787ef890dccbad93, type: 3}
+  brewingSound: {fileID: 8300000, guid: bb9dfccf99b9b824180bef7eb2a0ae38, type: 3}
+  successSound: {fileID: 8300000, guid: 7d8b6dee38203444bafd61c6aeaca487, type: 3}
+  failSound: {fileID: 8300000, guid: 869f81e875799854ca228cbe26ad4588, type: 3}
+  deliverSound: {fileID: 8300000, guid: d0541464218ad644399eef3933905555, type: 3}
+  coinSound: {fileID: 8300000, guid: a69547540014fe04f9ce7b188b288a2f, type: 3}
+  wrongSound: {fileID: 8300000, guid: 96abadcb3dc90a641bce70b5e7833d9f, type: 3}

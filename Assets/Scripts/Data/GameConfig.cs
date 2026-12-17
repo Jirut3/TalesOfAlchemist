@@ -54,4 +54,24 @@ public class GameConfig : ScriptableObject
     public Sprite failedPotionIcon;
     public Sprite recipeBookPage;
     public Sprite closeIcon;
+    public Sprite potBrewing;       // หม้อตอนกำลังปรุงยา
+
+    [Header("เพลง (เฟดเข้า-ออก และวนเล่นเอง)")]
+    [Range(0f, 1f)] public float musicVolume = 0.6f;
+    public AudioClip menuMusic;
+    public AudioClip happyEndingMusic;
+    public AudioClip badEndingMusic;
+
+    [Header("เสียงประกอบ")]
+    [Range(0f, 1f)] public float sfxVolume = 1f;
+    public AudioClip clickSound;      // คลิกในเกม
+    public AudioClip uiClickSound;    // คลิกปุ่มในหน้าเมนูหลัก
+    public AudioClip doorBellSound;   // ลูกค้าเข้าร้าน
+    public AudioClip selectSound;     // เลือกวัตถุดิบ
+    public AudioClip brewingSound;    // กำลังปรุงยา
+    public AudioClip successSound;    // ปรุงได้ยาจริง
+    public AudioClip failSound;       // ได้ยาขุ่น (ไม่ตรงสูตร)
+    public AudioClip deliverSound;    // ยื่นยาให้ลูกค้าดื่ม
+    public AudioClip coinSound;       // ยาถูก ได้คะแนน
+    public AudioClip wrongSound;      // ยาผิด ลูกค้าผิดหวัง
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,6 +15,9 @@ public class CraftingPanel : MonoBehaviour
     const float SlotSize = 145;
     const float Gap = 12;
 
+    // เวลาที่หม้อเดือดก่อนได้ยา (วินาที)
+    const float BrewDuration = 2f;
+
     // ช่องวัตถุดิบ 1 ช่อง: กรอบ และชื่อ
     class IngredientSlot
     {
@@ -25,6 +29,7 @@ public class CraftingPanel : MonoBehaviour
     RectTransform panel;
     DialogueBox dialogueBox;
     RecipeBook recipeBook;
+    AudioManager audioManager;
     GameConfig config;
 
     Action<RecipeData> onPotionReady;
@@ -35,11 +40,12 @@ public class CraftingPanel : MonoBehaviour
     Text titleText;
     Button brewButton;
 
-    public void Setup(RectTransform choicePanel, DialogueBox dialogue, RecipeBook book, GameConfig gameConfig)
+    public void Setup(RectTransform choicePanel, DialogueBox dialogue, RecipeBook book, AudioManager audio, GameConfig gameConfig)
     {
         panel = choicePanel;
         dialogueBox = dialogue;
         recipeBook = book;
+        audioManager = audio;
         config = gameConfig;
     }
 
@@ -63,7 +69,8 @@ public class CraftingPanel : MonoBehaviour
 
         // ปุ่มด้านล่าง: ปรุงยา / ตำรายา / กลับ
         RectTransform buttons = UIBuilder.CreateRow(panel, 65);
-        brewButton = UIBuilder.CreateThemedButton(buttons, "ปรุงยา!", true, 65, Brew);
+        brewButton = UIBuilder.CreateThemedButton(buttons, "ปรุงยา!", true, 65, () => StartCoroutine(Brew()));
+        UIBuilder.MuteClickSound(brewButton); // ใช้เสียงปรุงยาแทน
         UIBuilder.CreateThemedButton(buttons, "เปิดตำรายา", false, 65, recipeBook.Open);
         UIBuilder.CreateThemedButton(buttons, "<< กลับไปถาม", false, 65, () => onBack());
 
@@ -100,6 +107,7 @@ public class CraftingPanel : MonoBehaviour
         cell.transform.SetParent(grid, false);
 
         Button button = UIBuilder.CreateButton(cell.transform, "", UIColors.Slot, 0, () => ToggleIngredient(ingredient));
+        UIBuilder.MuteClickSound(button); // ใช้เสียงเลือกวัตถุดิบแทน
         RectTransform buttonRect = button.GetComponent<RectTransform>();
         buttonRect.anchorMin = new Vector2(0.5f, 1);
         buttonRect.anchorMax = new Vector2(0.5f, 1);
@@ -147,6 +155,8 @@ public class CraftingPanel : MonoBehaviour
             selectedIngredients.Add(ingredient);
         }
 
+        audioManager.PlaySfx(config.selectSound);
+
         // แสดงคุณสมบัติของวัตถุดิบที่เพิ่งกด
         dialogueBox.ShowMessage("<b>" + ingredient.ingredientName + "</b>: " + ingredient.description);
         RefreshUI();
@@ -181,9 +191,20 @@ public class CraftingPanel : MonoBehaviour
     }
 
     // ปรุงยา: หาว่าวัตถุดิบที่เลือกตรงกับสูตรไหน แล้วแสดงยาที่ได้
-    void Brew()
+    // ปรุงยา: หม้อเดือด (เสียงปรุงยา) → ได้ยา (เสียงสำเร็จ หรือเสียงล้มเหลวถ้าได้ยาขุ่น)
+    IEnumerator Brew()
     {
         RecipeData brewed = FindRecipe(selectedIngredients);
+
+        UIBuilder.ClearChildren(panel);
+        UIBuilder.CreateLabel(panel, "กำลังปรุงยา...", 36, 50);
+        if (config.potBrewing != null) UIBuilder.CreateLayoutImage(panel, config.potBrewing, Color.white, 260, 260);
+        dialogueBox.ShowMessage("ปุด ๆ ๆ ... รอหม้อเดือดสักครู่นะ", config.guideName);
+
+        audioManager.PlayBrewing();
+        yield return new WaitForSeconds(BrewDuration);
+        audioManager.StopBrewing();
+        audioManager.PlaySfx(brewed != null ? config.successSound : config.failSound);
 
         UIBuilder.ClearChildren(panel);
         UIBuilder.CreateLabel(panel, "ปรุงเสร็จแล้ว!", 36, 50);
@@ -201,7 +222,8 @@ public class CraftingPanel : MonoBehaviour
             UIBuilder.CreateLabel(panel, "ยาออกมาเป็นสีขุ่น ๆ ดูไม่ตรงสูตรไหนเลย", 30, 70);
         }
 
-        UIBuilder.CreateThemedButton(panel, "ยื่นยาให้ลูกค้า", true, 70, () => onPotionReady(brewed));
+        Button deliverButton = UIBuilder.CreateThemedButton(panel, "ยื่นยาให้ลูกค้า", true, 70, () => onPotionReady(brewed));
+        UIBuilder.MuteClickSound(deliverButton); // GameManager เล่นเสียงยื่นยาแทน
         dialogueBox.ShowMessage("ยาพร้อมแล้ว ยื่นให้ลูกค้าได้เลย", config.guideName);
     }
 
