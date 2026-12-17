@@ -14,12 +14,6 @@ public class ScreenFader : MonoBehaviour
         SetAlpha(0f);
     }
 
-    // จอดำทันที (ใช้ตอนเปิดเกม)
-    public void SetBlack()
-    {
-        SetAlpha(1f);
-    }
-
     // จอค่อย ๆ มืดลง
     public IEnumerator FadeOut(float duration)
     {

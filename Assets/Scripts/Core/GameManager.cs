@@ -35,6 +35,7 @@ public class GameManager : MonoBehaviour
     GameObject gameScreen; // ทุกอย่างของหน้าร้าน ยกเว้นกล่องบทพูด
     Text customerCountText;
     Text scoreText;
+    RectTransform scoreStar;
     RectTransform choicePanel;
 
     // สถานะของเกม
@@ -57,8 +58,7 @@ public class GameManager : MonoBehaviour
         audioManager.Setup(config);
 
         BuildUI();
-        screenFader.SetBlack(); // เปิดเกมจากจอดำ แล้วค่อยเฟดเข้าเมนู
-        ShowMainMenu();
+        OpenMainMenu(); // เปิดเกมแล้วเข้าหน้าเมนูทันที ไม่ต้องเฟด
     }
 
     bool IsConfigValid()
@@ -101,7 +101,7 @@ public class GameManager : MonoBehaviour
         RectTransform screen = UIBuilder.CreatePanel(canvas, "GameScreen", Color.clear, Vector2.zero, Vector2.one);
         gameScreen = screen.gameObject;
 
-        // แถบบน: ชื่อร้าน | ลูกค้าคนที่ | (เหรียญ) คะแนน
+        // แถบบน: ชื่อร้าน | ลูกค้าคนที่ | ดาว คะแนน
         RectTransform topBar = UIBuilder.CreatePanel(screen, "TopBar", UIColors.Panel, new Vector2(0.01f, 0.915f), new Vector2(0.99f, 0.995f));
         UIBuilder.StylePanel(topBar.GetComponent<Image>());
         Text shopNameText = UIBuilder.CreateText(topBar, config.shopName, 34, UIColors.Highlight, TextAnchor.MiddleLeft);
@@ -110,11 +110,14 @@ public class GameManager : MonoBehaviour
         customerCountText = UIBuilder.CreateText(topBar, "", 30, Color.white, TextAnchor.MiddleCenter);
         UIBuilder.AddTextOutline(customerCountText);
 
-        RectTransform scoreArea = UIBuilder.CreatePanel(topBar, "Score", Color.clear, new Vector2(0.78f, 0f), new Vector2(1f, 1f));
-        RectTransform coinArea = UIBuilder.CreatePanel(scoreArea, "Coin", Color.clear, new Vector2(0.15f, 0.12f), new Vector2(0.35f, 0.88f));
-        if (config.coinIcon != null) UIBuilder.CreateImage(coinArea, "CoinIcon", config.coinIcon, Color.white);
-        scoreText = UIBuilder.CreateText(scoreArea, "", 34, Color.white, TextAnchor.MiddleRight);
-        scoreText.rectTransform.offsetMax = new Vector2(-45, -6);
+        // คะแนน: รูปดาวชิดหน้าตัวเลข (ดาวเด้งเมื่อได้คะแนน)
+        RectTransform scoreArea = UIBuilder.CreatePanel(topBar, "Score", Color.clear, new Vector2(0.80f, 0f), new Vector2(0.98f, 1f));
+        scoreStar = UIBuilder.CreatePanel(scoreArea, "Star", Color.clear, new Vector2(0.02f, 0.06f), new Vector2(0.24f, 0.94f));
+        if (config.scoreIcon != null) UIBuilder.CreateImage(scoreStar, "StarIcon", config.scoreIcon, Color.white);
+        scoreText = UIBuilder.CreateText(scoreArea, "", 34, Color.white, TextAnchor.MiddleLeft);
+        scoreText.rectTransform.anchorMin = new Vector2(0.26f, 0f);
+        scoreText.rectTransform.offsetMin = new Vector2(0, 8);
+        scoreText.rectTransform.offsetMax = new Vector2(-10, -8);
         UIBuilder.AddTextOutline(scoreText);
 
         customerView = gameObject.AddComponent<CustomerView>();
@@ -159,18 +162,37 @@ public class GameManager : MonoBehaviour
         scoreText.text = totalScore + " คะแนน";
     }
 
+    // ดาวข้างคะแนนขยายแล้วหดกลับ เมื่อได้คะแนน
+    IEnumerator PopStar()
+    {
+        const float duration = 0.4f;
+        for (float t = 0f; t < duration; t += Time.deltaTime)
+        {
+            float scale = 1f + 0.5f * Mathf.Sin(t / duration * Mathf.PI);
+            scoreStar.localScale = new Vector3(scale, scale, 1f);
+            yield return null;
+        }
+        scoreStar.localScale = Vector3.one;
+    }
+
     // ---------- เมนูหลัก ----------
 
+    // กลับเมนูหลักจากฉากจบ: จอมืด → เปลี่ยนเป็นหน้าเมนู → จอสว่าง
     void ShowMainMenu()
     {
         StartCoroutine(ShowMainMenuRoutine());
     }
 
-    // จอมืด → เปลี่ยนเป็นหน้าเมนู + เปิดเพลงเมนู → จอสว่าง
     IEnumerator ShowMainMenuRoutine()
     {
         yield return screenFader.FadeOut(ScreenFadeTime);
+        OpenMainMenu();
+        yield return screenFader.FadeIn(ScreenFadeTime);
+    }
 
+    // เปลี่ยนเป็นหน้าเมนู + เปิดเพลงเมนู (ตอนเปิดเกมเรียกตรง ๆ ไม่ต้องเฟด)
+    void OpenMainMenu()
+    {
         gameScreen.SetActive(false);
         endingScreen.Hide();
         dialogueBox.SetVisible(false);
@@ -178,8 +200,6 @@ public class GameManager : MonoBehaviour
         mainMenu.Show();
         audioManager.isInMenu = true;
         audioManager.PlayMusic(config.menuMusic); // เพลงฉากจบ (ถ้ามี) จะเฟดออกก่อน
-
-        yield return screenFader.FadeIn(ScreenFadeTime);
     }
 
     // ---------- ขั้นตอนของเกม ----------
@@ -280,6 +300,7 @@ public class GameManager : MonoBehaviour
             totalScore += currentCustomer.scoreIfCorrect;
             UpdateTopBar();
             audioManager.PlaySfx(config.coinSound);
+            StartCoroutine(PopStar());
         }
         else
         {

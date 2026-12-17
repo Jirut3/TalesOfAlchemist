@@ -12,6 +12,7 @@ public class MainMenu : MonoBehaviour
     GameObject howToPlay;
     GameObject settings;
     GameObject credits;
+    CanvasGroup menuButtons;
     Text endingCountText;
     Text resetButtonText;
     AudioManager audioManager;
@@ -30,11 +31,14 @@ public class MainMenu : MonoBehaviour
         title.rectTransform.offsetMax = new Vector2(-120, -10);
         UIBuilder.AddTextOutline(title);
 
+        // ปุ่มทั้งหมดของหน้าเมนูอยู่ในกลุ่มเดียว เพื่อปิดการกดได้พร้อมกันตอนเปิดป๊อปอัป
+        menuButtons = UIBuilder.CreatePanel(root.transform, "MenuButtons", Color.clear, Vector2.zero, Vector2.one).gameObject.AddComponent<CanvasGroup>();
+
         // ปุ่มเมนู
-        RectTransform buttons = UIBuilder.CreateListPanel(root.transform, "Buttons", Color.clear, new Vector2(0.40f, 0.18f), new Vector2(0.60f, 0.60f));
+        RectTransform buttons = UIBuilder.CreateListPanel(menuButtons.transform, "Buttons", Color.clear, new Vector2(0.40f, 0.18f), new Vector2(0.60f, 0.60f));
         buttons.GetComponent<VerticalLayoutGroup>().spacing = 20;
         UIBuilder.CreateThemedButton(buttons, "เริ่มเกม", true, 95, () => onStartGame());
-        UIBuilder.CreateThemedButton(buttons, "วิธีเล่น", false, 95, () => howToPlay.SetActive(true));
+        UIBuilder.CreateThemedButton(buttons, "วิธีเล่น", false, 95, () => OpenPopup(howToPlay));
         UIBuilder.CreateThemedButton(buttons, "ออกจากเกม", false, 95, QuitGame);
         foreach (Text text in buttons.GetComponentsInChildren<Text>()) UIBuilder.SetFontSize(text, 36);
 
@@ -52,7 +56,7 @@ public class MainMenu : MonoBehaviour
         UIBuilder.AddTextOutline(endingCountText);
 
         // มุมซ้ายล่าง: เครดิต (บน) และตั้งค่า (ล่าง)
-        CreateCornerButton("เครดิต", new Vector2(0.02f, 0.12f), new Vector2(0.17f, 0.20f), () => credits.SetActive(true));
+        CreateCornerButton("เครดิต", new Vector2(0.02f, 0.12f), new Vector2(0.17f, 0.20f), () => OpenPopup(credits));
         CreateCornerButton("ตั้งค่า", new Vector2(0.02f, 0.03f), new Vector2(0.17f, 0.11f), OpenSettings);
 
         BuildHowToPlay(config);
@@ -64,7 +68,7 @@ public class MainMenu : MonoBehaviour
     // ปุ่มตามธีมที่วางตามตำแหน่งบนจอ (ไม่ได้อยู่ในแผงเรียงอัตโนมัติ)
     Button CreateCornerButton(string label, Vector2 anchorMin, Vector2 anchorMax, UnityEngine.Events.UnityAction onClick)
     {
-        RectTransform area = UIBuilder.CreatePanel(root.transform, label, Color.clear, anchorMin, anchorMax);
+        RectTransform area = UIBuilder.CreatePanel(menuButtons.transform, label, Color.clear, anchorMin, anchorMax);
         Button button = UIBuilder.CreateThemedButton(area, label, false, 0, onClick);
         FillParent(button.GetComponent<RectTransform>());
         return button;
@@ -75,7 +79,7 @@ public class MainMenu : MonoBehaviour
     // ป๊อปอัปวิธีเล่น: ผู้ช่วยประจำร้านอธิบายทีละข้อ
     void BuildHowToPlay(GameConfig config)
     {
-        RectTransform page = UIBuilder.CreatePopup(root.transform, "HowToPlay", config.recipeBookPage, new Vector2(0.14f, 0.08f), new Vector2(0.86f, 0.92f), () => howToPlay.SetActive(false));
+        RectTransform page = UIBuilder.CreatePopup(root.transform, "HowToPlay", config.recipeBookPage, new Vector2(0.14f, 0.08f), new Vector2(0.86f, 0.92f), () => ClosePopup(howToPlay));
         howToPlay = page.parent.gameObject;
 
         RectTransform guideArea = UIBuilder.CreatePanel(page, "Guide", Color.clear, new Vector2(0.05f, 0.22f), new Vector2(0.32f, 0.85f));
@@ -93,8 +97,8 @@ public class MainMenu : MonoBehaviour
         RectTransform textArea = UIBuilder.CreatePanel(page, "Text", Color.clear, new Vector2(0.34f, 0.18f), new Vector2(0.94f, 0.78f));
         UIBuilder.CreateText(textArea, string.Join("\n\n", config.howToPlayLines.ToArray()), 27, UIColors.Ink, TextAnchor.UpperLeft);
 
-        CreatePopupButton(page, "เข้าใจแล้ว!", new Vector2(0.40f, 0.06f), new Vector2(0.60f, 0.15f), () => howToPlay.SetActive(false));
-        UIBuilder.CreateCloseButton(page, config.closeIcon, () => howToPlay.SetActive(false));
+        CreatePopupButton(page, "เข้าใจแล้ว!", new Vector2(0.40f, 0.06f), new Vector2(0.60f, 0.15f), () => ClosePopup(howToPlay));
+        UIBuilder.CreateCloseButton(page, config.closeIcon, () => ClosePopup(howToPlay));
     }
 
     // ---------- ตั้งค่า ----------
@@ -134,13 +138,13 @@ public class MainMenu : MonoBehaviour
     void OpenSettings()
     {
         resetButtonText.text = "รีเซ็ตฉากจบที่ปลดล็อก";
-        settings.SetActive(true);
+        OpenPopup(settings);
     }
 
     void CloseSettings()
     {
         audioManager.SaveVolume();
-        settings.SetActive(false);
+        ClosePopup(settings);
     }
 
     void ResetEndings()
@@ -154,7 +158,7 @@ public class MainMenu : MonoBehaviour
 
     void BuildCredits(GameConfig config)
     {
-        RectTransform page = UIBuilder.CreatePopup(root.transform, "Credits", config.recipeBookPage, new Vector2(0.28f, 0.24f), new Vector2(0.72f, 0.76f), () => credits.SetActive(false));
+        RectTransform page = UIBuilder.CreatePopup(root.transform, "Credits", config.recipeBookPage, new Vector2(0.28f, 0.24f), new Vector2(0.72f, 0.76f), () => ClosePopup(credits));
         credits = page.parent.gameObject;
 
         RectTransform titleArea = UIBuilder.CreatePanel(page, "Title", Color.clear, new Vector2(0.10f, 0.74f), new Vector2(0.90f, 0.90f));
@@ -165,11 +169,32 @@ public class MainMenu : MonoBehaviour
         Text text = UIBuilder.CreateText(textArea, config.creditText, 34, UIColors.Ink, TextAnchor.MiddleCenter);
         text.lineSpacing = 1.2f;
 
-        CreatePopupButton(page, "ปิด", new Vector2(0.35f, 0.09f), new Vector2(0.65f, 0.24f), () => credits.SetActive(false));
-        UIBuilder.CreateCloseButton(page, config.closeIcon, () => credits.SetActive(false));
+        CreatePopupButton(page, "ปิด", new Vector2(0.35f, 0.09f), new Vector2(0.65f, 0.24f), () => ClosePopup(credits));
+        UIBuilder.CreateCloseButton(page, config.closeIcon, () => ClosePopup(credits));
     }
 
     // ---------- ส่วนช่วย ----------
+
+    // เปิดป๊อปอัป: ปุ่มเมนูด้านหลังกดไม่ได้ชั่วคราว
+    void OpenPopup(GameObject popup)
+    {
+        menuButtons.interactable = false;
+        popup.SetActive(true);
+    }
+
+    // ปิดป๊อปอัป: รอสักครู่ก่อนให้ปุ่มเมนูกดได้อีก
+    // กันคลิกเดียวกันไปโดนปุ่มที่อยู่ด้านหลังพอดี (เช่น ปุ่ม "ปิด" ทับกับปุ่ม "ออกจากเกม")
+    void ClosePopup(GameObject popup)
+    {
+        popup.SetActive(false);
+        CancelInvoke("EnableMenuButtons");
+        Invoke("EnableMenuButtons", 0.2f);
+    }
+
+    void EnableMenuButtons()
+    {
+        menuButtons.interactable = true;
+    }
 
     // ปุ่มตามธีมวางตามตำแหน่งในหน้ากระดาษของป๊อปอัป
     Button CreatePopupButton(Transform page, string label, Vector2 anchorMin, Vector2 anchorMax, UnityEngine.Events.UnityAction onClick)
@@ -199,6 +224,7 @@ public class MainMenu : MonoBehaviour
         howToPlay.SetActive(false);
         settings.SetActive(false);
         credits.SetActive(false);
+        menuButtons.interactable = true;
         UpdateEndingCount();
     }
 

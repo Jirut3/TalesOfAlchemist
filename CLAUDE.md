@@ -26,10 +26,10 @@
 - ภาพทุกช่องเว้นว่างได้ ถ้าไม่มีภาพจะใช้สีแทน (`UIBuilder.SetSprite`)
 
 ## ภาพ
-- `Assets/Art/ArtStyle/` เป็นภาพต้นฉบับ: แผ่นรวมหลายชิ้นบนพื้นเทา (JPEG) และภาพเต็มจอ (Background, HappyEnd, BadEnd, Menu)
+- `Assets/Art/ArtStyle/` เป็นภาพต้นฉบับ: แผ่นรวมหลายชิ้น (PNG ลบพื้นแล้ว) และภาพเต็มจอ (Background, HappyEnd, BadEnd, Menu เป็น JPEG)
 - Unity 6.3 ในโปรเจกต์นี้นำเข้าภาพใหม่เป็น Sprite แบบ Multiple และตัดภาพเป็นชิ้นเอง (ตัวละครแสดงไม่ครบ) `Editor/ArtImportSettings.cs` บังคับให้ทุกภาพใน `Assets/Art` เป็นแบบ Single และตั้งขอบ 9-slice ให้กรอบ UI (Create Sample Data เรียกให้อัตโนมัติ) ถ้าเปลี่ยนโหมด อ้างอิงภาพในข้อมูลเดิมจะหลุด ต้องกด Create Sample Data ใหม่
 - ธีม UI (ปุ่ม กรอบแผง) ตั้งใน GameConfig แล้ว `UIBuilder.SetTheme` ใช้ `CreateThemedButton` / `StylePanel` สำหรับ UI ใหม่ ส่วนกล่องบทพูดมีป้ายชื่อคนพูด (`ShowLines/ShowMessage(..., speaker)`)
-- `Assets/Art/Sprites/` เป็นภาพแยกชิ้น พื้นโปร่งใส สร้างด้วย `Tools/ArtCutter/cut_sheets.ps1` (ตำแหน่งกลางของแต่ละชิ้นกำหนดไว้ในสคริปต์) ถ้าเพิ่มแผ่นรวมใหม่ ให้เพิ่มรายการในสคริปต์แล้วรันใหม่
+- `Assets/Art/Sprites/` เป็นภาพแยกชิ้น สร้างด้วย `Tools/ArtCutter/cut_sheets.ps1` (ตำแหน่งกลางของแต่ละชิ้นกำหนดไว้ในสคริปต์) แผ่นที่โปร่งใสอยู่แล้วจะแค่แยกชิ้น ส่วนแผ่นพื้นเทาจะลบพื้นให้ก่อน ถ้าเปลี่ยนหรือเพิ่มแผ่นรวม ให้แก้รายการในสคริปต์แล้วรันใหม่ (ชื่อไฟล์เดิมจะถูกเขียนทับ อ้างอิงในข้อมูลไม่หลุด)
 - ข้อมูลตัวอย่างสร้างจากเมนู Tools > Tales of Alchemist > Create Sample Data (`Editor/SampleDataCreator.cs`) ถ้าแก้เนื้อหาในโค้ดนี้แล้วกดเมนูซ้ำ จะเขียนทับไฟล์ข้อมูลเดิม
 
 ## การเขียนบทพูด

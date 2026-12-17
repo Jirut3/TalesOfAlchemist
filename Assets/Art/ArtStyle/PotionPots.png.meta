@@ -1,10 +1,19 @@
 fileFormatVersion: 2
-guid: 2a8676835613ac0408a0a0ca5c5f700c
+guid: de1f1de2f92432e4390f6a495756199c
 TextureImporter:
   internalIDToNameTable:
   - first:
       213: -206621403725373847
     second: PotionPots_0
+  - first:
+      213: -6941148622413488822
+    second: PotionPots_1
+  - first:
+      213: -5674163646571219923
+    second: PotionPots_2
+  - first:
+      213: 430914534191228053
+    second: PotionPots_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -103,10 +112,10 @@ TextureImporter:
       name: PotionPots_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 1344
-        height: 756
+        x: 49
+        y: 139
+        width: 281
+        height: 290
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -117,6 +126,72 @@ TextureImporter:
       bones: []
       spriteID: 96ed4f39deee12df0800000000000000
       internalID: -206621403725373847
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PotionPots_1
+      rect:
+        serializedVersion: 2
+        x: 371
+        y: 138
+        width: 282
+        height: 342
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a4d1adb8a161caf90800000000000000
+      internalID: -6941148622413488822
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PotionPots_2
+      rect:
+        serializedVersion: 2
+        x: 692
+        y: 138
+        width: 282
+        height: 291
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d24ffa8f9325141b0800000000000000
+      internalID: -5674163646571219923
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PotionPots_3
+      rect:
+        serializedVersion: 2
+        x: 1014
+        y: 139
+        width: 282
+        height: 316
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 594650b5c7aeaf500800000000000000
+      internalID: 430914534191228053
       vertices: []
       indices: 
       edges: []
@@ -134,8 +209,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-      PotionPots_0: -206621403725373847
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

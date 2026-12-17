@@ -22,12 +22,40 @@ public static class ArtCutter
     // maxSpread: ลามขอบนุ่มออกจากพื้นหลังได้ไกลสุดกี่พิกเซล (ตัวละครใช้ค่าน้อย ไม่ให้กินขนสีขาว)
     // haloRadius: ลบขอบสีขาว/เทาอ่อนที่ติดพื้นหลังได้ลึกสุดกี่พิกเซล (เส้นขาวรอบตัวละครจาก JPEG)
     // minIsland: จุดโดด ๆ ที่เล็กกว่านี้ (พิกเซล) ถือเป็นสัญญาณรบกวน ลบทิ้ง
-    public static string Cut(string sourcePath, string outputFolder, float softStart, float softEnd, int maxSpread, int haloRadius, int minIsland, ArtPiece[] pieces)
+    // clearLimit: พิกเซลที่ห่างจากสีพื้นน้อยกว่านี้และต่อกับพื้นหลัง = โปร่งใสทั้งหมด ลามได้ไม่จำกัด
+    //             (เก็บเศษพื้นเทาที่ติดตามขอบ เช่น รอบมือที่ยกขึ้น) ต้องน้อยกว่าสีขนขาวของตัวละคร
+    public static string Cut(string sourcePath, string outputFolder, float softStart, float softEnd, int maxSpread, int haloRadius, int minIsland, float clearLimit, ArtPiece[] pieces)
     {
         Bitmap source = new Bitmap(sourcePath);
         int w = source.Width, h = source.Height;
-        byte[] rgb = ReadPixels(source);
+        byte[] sourceRgba = ReadPixels(source);
         source.Dispose();
+
+        // ภาพที่ลบพื้นมาแล้ว (มุมซ้ายบนโปร่งใส): ใช้ความโปร่งใสเดิมเลย แค่แยกชิ้น
+        // ภาพพื้นเทา (JPEG): ลบพื้นหลังก่อน
+        float[] alpha = new float[w * h];
+        byte[] rgba;
+        if (sourceRgba[3] == 0)
+        {
+            rgba = sourceRgba;
+            for (int i = 0; i < w * h; i++) alpha[i] = rgba[i * 4 + 3] / 255f;
+        }
+        else
+        {
+            rgba = RemoveBackground(sourceRgba, w, h, softStart, softEnd, maxSpread, haloRadius, clearLimit, alpha);
+        }
+
+        // ภาพที่ลบพื้นมาแล้วตั้งใจทำมา จึงลบแค่จุดเล็กมาก ๆ (ไม่ลบรายละเอียดเล็ก ๆ เช่น ประกายไฟ)
+        RemoveSmallIslands(rgba, alpha, w, h, sourceRgba[3] == 0 ? Math.Min(minIsland, 6) : minIsland);
+        return SplitPieces(rgba, alpha, w, h, outputFolder, pieces);
+    }
+
+    // ลบพื้นหลังสีเทา: คืนค่าพิกเซล RGBA และใส่ความทึบของแต่ละพิกเซลลงใน alpha
+    static byte[] RemoveBackground(byte[] sourceRgba, int w, int h, float softStart, float softEnd, int maxSpread, int haloRadius, float clearLimit, float[] alpha)
+    {
+        byte[] rgb = new byte[w * h * 3];
+        for (int i = 0; i < w * h; i++)
+            for (int c = 0; c < 3; c++) rgb[i * 3 + c] = sourceRgba[i * 4 + c];
 
         float[] bg = AverageCorners(rgb, w, h);
 
@@ -68,6 +96,12 @@ public static class ArtCutter
                 queue.Enqueue(i);
             }
         }
+        foreach (int i in FindPockets(dist, w, h)) // ช่องพื้นเทาที่ถูกล้อมไว้ เช่น ระหว่างคันธนูกับหัว
+        {
+            if (isBackground[i]) continue;
+            isBackground[i] = true;
+            queue.Enqueue(i);
+        }
         int[] haloDistance = DistanceFrom(isBackground, w, h, haloRadius);
         float bgBrightness = (bg[0] + bg[1] + bg[2]) / 3f;
         while (queue.Count > 0)
@@ -75,19 +109,19 @@ public static class ArtCutter
             int i = queue.Dequeue();
             if (spread[i] >= maxSpread) continue;
             int x = i % w, y = i / w;
-            TryVisit(i, x - 1, y, w, h, dist, softEnd, isBackground, spread, queue);
-            TryVisit(i, x + 1, y, w, h, dist, softEnd, isBackground, spread, queue);
-            TryVisit(i, x, y - 1, w, h, dist, softEnd, isBackground, spread, queue);
-            TryVisit(i, x, y + 1, w, h, dist, softEnd, isBackground, spread, queue);
+            TryVisit(i, x - 1, y, w, h, dist, softEnd, clearLimit, isBackground, spread, queue);
+            TryVisit(i, x + 1, y, w, h, dist, softEnd, clearLimit, isBackground, spread, queue);
+            TryVisit(i, x, y - 1, w, h, dist, softEnd, clearLimit, isBackground, spread, queue);
+            TryVisit(i, x, y + 1, w, h, dist, softEnd, clearLimit, isBackground, spread, queue);
         }
 
         // 3) คำนวณความทึบ และถอดสีพื้นออกจากพิกเซลที่โปร่งบางส่วน
+        float clearBelow = Math.Max(softStart, clearLimit);
         byte[] rgba = new byte[w * h * 4];
-        float[] alpha = new float[w * h];
         for (int i = 0; i < w * h; i++)
         {
             float a = 1f;
-            if (isBackground[i]) a = Clamp01((dist[i] - softStart) / (softEnd - softStart));
+            if (isBackground[i]) a = Clamp01((dist[i] - clearBelow) / (softEnd - clearBelow));
 
             // ขอบสว่างสีกลาง ๆ ที่ติดพื้นหลัง = เส้นขาวจากการบีบอัด JPEG ไม่ใช่ส่วนของภาพ
             if (haloDistance[i] > 0 && IsBrightNeutral(rgb, i, bgBrightness)) a = 0f;
@@ -118,8 +152,12 @@ public static class ArtCutter
             }
             rgba[i * 4 + 3] = (byte)(a * 255f + 0.5f);
         }
+        return rgba;
+    }
 
-        // 3.5) ลบจุดโดด ๆ เล็ก ๆ (สัญญาณรบกวนบนพื้นหลัง)
+    // ลบจุดโดด ๆ เล็ก ๆ (สัญญาณรบกวนบนพื้นหลัง)
+    static void RemoveSmallIslands(byte[] rgba, float[] alpha, int w, int h, int minIsland)
+    {
         int[] islands = LabelRegions(alpha, w, h, 0.03f, true);
         Dictionary<int, int> islandSize = new Dictionary<int, int>();
         foreach (int r in islands)
@@ -140,7 +178,11 @@ public static class ArtCutter
                 rgba[i * 4 + 3] = 0;
             }
         }
+    }
 
+    // แยกชิ้นงานแล้วบันทึกเป็นไฟล์ละชิ้น
+    static string SplitPieces(byte[] rgba, float[] alpha, int w, int h, string outputFolder, ArtPiece[] pieces)
+    {
         // 4) แยกชิ้นงาน: กลุ่มพิกเซลทึบ แล้วยกให้ชิ้นที่ตำแหน่งกลางใกล้ที่สุด
         int[] solid = LabelRegions(alpha, w, h, 0.5f, true);
         Dictionary<int, long[]> stats = new Dictionary<int, long[]>(); // sumX, sumY, count, minX, minY, maxX, maxY
@@ -209,14 +251,48 @@ public static class ArtCutter
         return string.Join(Environment.NewLine, report.ToArray());
     }
 
-    static void TryVisit(int from, int x, int y, int w, int h, float[] dist, float limit, bool[] visited, int[] spread, Queue<int> queue)
+    // พิกเซลที่เกือบเป็นสีพื้น (< clearLimit) ไม่นับระยะลาม จึงลามผ่านเศษพื้นเทาได้ไกล
+    // ส่วนพิกเซลขอบนุ่ม (< limit) ลามได้ไม่เกิน maxSpread พิกเซล
+    static void TryVisit(int from, int x, int y, int w, int h, float[] dist, float limit, float clearLimit, bool[] visited, int[] spread, Queue<int> queue)
     {
         if (x < 0 || y < 0 || x >= w || y >= h) return;
         int i = y * w + x;
         if (visited[i] || dist[i] >= limit) return;
         visited[i] = true;
-        spread[i] = spread[from] + 1;
+        spread[i] = dist[i] < clearLimit ? 0 : spread[from] + 1;
         queue.Enqueue(i);
+    }
+
+    // ช่องพื้นหลังที่ถูกตัวละครล้อมไว้ (ไม่แตะขอบภาพ): กลุ่มพิกเซลใกล้สีพื้นที่ใหญ่พอ และสีเฉลี่ยแทบเท่าสีพื้น
+    // ขนสีขาวของตัวละครห่างจากสีพื้นเฉลี่ยราว 0.04 ส่วนช่องพื้นเทาราว 0.02 จึงใช้ค่าเฉลี่ยแยกกันได้
+    static List<int> FindPockets(float[] dist, int w, int h)
+    {
+        const float regionLimit = 0.06f;
+        const float maxMeanDistance = 0.022f;
+        const int minSize = 150;
+
+        int[] labels = LabelRegions(dist, w, h, regionLimit, false);
+        Dictionary<int, double> sum = new Dictionary<int, double>();
+        Dictionary<int, int> size = new Dictionary<int, int>();
+        HashSet<int> touchesBorder = new HashSet<int>();
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                int i = y * w + x, r = labels[i];
+                if (r == 0) continue;
+                double s; sum.TryGetValue(r, out s); sum[r] = s + dist[i];
+                int c; size.TryGetValue(r, out c); size[r] = c + 1;
+                if (x == 0 || y == 0 || x == w - 1 || y == h - 1) touchesBorder.Add(r);
+            }
+
+        List<int> pocket = new List<int>();
+        for (int i = 0; i < w * h; i++)
+        {
+            int r = labels[i];
+            if (r != 0 && !touchesBorder.Contains(r) && size[r] >= minSize && sum[r] / size[r] < maxMeanDistance)
+                pocket.Add(i);
+        }
+        return pocket;
     }
 
     // จัดกลุ่มพิกเซลที่ติดกัน (8 ทิศ) ที่ค่า < threshold (หรือ > threshold ถ้า above = true)
@@ -329,7 +405,7 @@ public static class ArtCutter
         return distance;
     }
 
-    // อ่านพิกเซลเป็น RGB เรียงจากบนลงล่าง
+    // อ่านพิกเซลเป็น RGBA เรียงจากบนลงล่าง (ภาพ JPEG จะทึบทุกพิกเซล)
     static byte[] ReadPixels(Bitmap bitmap)
     {
         int w = bitmap.Width, h = bitmap.Height;
@@ -338,14 +414,14 @@ public static class ArtCutter
         Marshal.Copy(data.Scan0, bgra, 0, bgra.Length);
         bitmap.UnlockBits(data);
 
-        byte[] rgb = new byte[w * h * 3];
+        byte[] rgba = new byte[w * h * 4];
         for (int y = 0; y < h; y++)
             for (int x = 0; x < w; x++)
             {
-                int s = y * data.Stride + x * 4, d = (y * w + x) * 3;
-                rgb[d] = bgra[s + 2]; rgb[d + 1] = bgra[s + 1]; rgb[d + 2] = bgra[s];
+                int s = y * data.Stride + x * 4, d = (y * w + x) * 4;
+                rgba[d] = bgra[s + 2]; rgba[d + 1] = bgra[s + 1]; rgba[d + 2] = bgra[s]; rgba[d + 3] = bgra[s + 3];
             }
-        return rgb;
+        return rgba;
     }
 
     static void SavePng(byte[] rgba, int w, int h, string path)

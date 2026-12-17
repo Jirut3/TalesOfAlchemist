@@ -1,10 +1,13 @@
 fileFormatVersion: 2
-guid: 810dbd600dffb6e4198e26a8199f9bd1
+guid: a75635d4bcef3e845816e03786b54c6d
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6855152736360916180
-    second: UI Menu_0
+      213: 3498155346451813751
+    second: Gemini_Generated_Image_68c3fd42ff9762a4_0
+  - first:
+      213: 3522128017347875912
+    second: Gemini_Generated_Image_68c3fd42ff9762a4_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +103,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: UI Menu_0
+      name: Gemini_Generated_Image_68c3fd42ff9762a4_0
       rect:
         serializedVersion: 2
-        x: 0
+        x: 84
         y: 0
-        width: 1152
-        height: 864
+        width: 503
+        height: 678
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +118,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c2b192c08ea9dd0a0800000000000000
-      internalID: -6855152736360916180
+      spriteID: 775d46ae0c1fb8030800000000000000
+      internalID: 3498155346451813751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Gemini_Generated_Image_68c3fd42ff9762a4_1
+      rect:
+        serializedVersion: 2
+        x: 759
+        y: 0
+        width: 505
+        height: 678
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 844987f45cc11e030800000000000000
+      internalID: 3522128017347875912
       vertices: []
       indices: 
       edges: []
@@ -134,8 +159,7 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable:
-      UI Menu_0: -6855152736360916180
+    nameFileIdTable: {}
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

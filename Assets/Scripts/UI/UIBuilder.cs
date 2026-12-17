@@ -171,17 +171,21 @@ public static class UIBuilder
 
     // หน้าต่างป๊อปอัป: พื้นมืดเต็มจอ (คลิกแล้วปิด) + หน้ากระดาษตรงกลาง
     // คืนค่าหน้ากระดาษ ส่วนตัวป๊อปอัปทั้งก้อนคือ page.parent
+    // พื้นมืดกับหน้ากระดาษต้องเป็น "พี่น้อง" กัน ไม่ใช่กระดาษอยู่ข้างในพื้นมืด
+    // ไม่งั้นคลิกบนกระดาษ (เช่น ลากแถบเสียง) จะส่งต่อไปถึงพื้นมืด แล้วป๊อปอัปปิดเอง
     public static RectTransform CreatePopup(Transform parent, string name, Sprite pageSprite, Vector2 pageMin, Vector2 pageMax, UnityAction onClose)
     {
-        Button dim = CreateButton(parent, "", UIColors.Dim, 0, onClose);
-        dim.gameObject.name = name;
+        RectTransform popup = CreatePanel(parent, name, Color.clear, Vector2.zero, Vector2.one);
+
+        Button dim = CreateButton(popup, "", UIColors.Dim, 0, onClose);
+        dim.gameObject.name = "Dim";
         RectTransform dimRect = dim.GetComponent<RectTransform>();
         dimRect.anchorMin = Vector2.zero;
         dimRect.anchorMax = Vector2.one;
         dimRect.offsetMin = Vector2.zero;
         dimRect.offsetMax = Vector2.zero;
 
-        RectTransform page = CreatePanel(dim.transform, "Page", UIColors.Parchment, pageMin, pageMax);
+        RectTransform page = CreatePanel(popup, "Page", UIColors.Parchment, pageMin, pageMax);
         Image pageImage = page.GetComponent<Image>();
         SetSprite(pageImage, pageSprite, UIColors.Parchment);
         pageImage.raycastTarget = true; // คลิกบนกระดาษไม่ปิดป๊อปอัป

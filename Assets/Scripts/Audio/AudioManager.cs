@@ -72,12 +72,21 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySfx(AudioClip clip)
     {
-        if (clip != null) sfxSource.PlayOneShot(clip, sfxVolume);
+        PlaySfx(clip, 1f);
+    }
+
+    // boost = ขยายเสียงเพิ่มเฉพาะเสียงนี้ (เกิน 1 = ดังกว่าเสียงอื่น)
+    void PlaySfx(AudioClip clip, float boost)
+    {
+        if (clip != null) sfxSource.PlayOneShot(clip, sfxVolume * boost);
     }
 
     void PlayButtonClick()
     {
-        PlaySfx(isInMenu ? config.uiClickSound : config.clickSound);
+        if (isInMenu)
+            PlaySfx(config.uiClickSound, config.uiClickBoost);
+        else
+            PlaySfx(config.clickSound);
     }
 
     // เสียงปรุงยาเล่นแยก เพื่อหยุดได้ตอนปรุงเสร็จ

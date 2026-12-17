@@ -74,7 +74,8 @@ public static class SampleDataCreator
 
         // ---------- GameConfig ----------
         GameConfig config = LoadOrCreate<GameConfig>(ConfigPath);
-        config.shopName = "ร้านยาหม้อทองคำ";
+        config.shopName = "ร้านยาจันทร์เสี้ยว";
+        config.creditText = "พัฒนาโดย\nนาย จิรัฏฐ์ ผู้มีคุณ\n662110122";
 
         // ---------- หน้าเมนูหลัก ----------
         config.gameTitle = "Tales of Alchemist";
@@ -84,7 +85,7 @@ public static class SampleDataCreator
         config.buttonHover = LoadSprite(SpriteFolder + "UI/UI_ButtonHover.png", config.buttonHover);
         config.buttonPressed = LoadSprite(SpriteFolder + "UI/UI_ButtonPressed.png", config.buttonPressed);
         config.panelFrame = LoadSprite(SpriteFolder + "UI/UI_ButtonPressed.png", config.panelFrame);
-        config.coinIcon = LoadSprite(SpriteFolder + "Props/Prop_Coin.png", config.coinIcon);
+        config.scoreIcon = LoadSprite(SpriteFolder + "Props/Prop_Star.png", config.scoreIcon);
         config.guideName = "โกโก้";
         config.guidePortrait = LoadSprite(SpriteFolder + "Characters/Cat_Wave.png", config.guidePortrait);
         config.howToPlayLines = new List<string>

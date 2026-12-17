@@ -9,6 +9,7 @@ public class CustomerView : MonoBehaviour
     CanvasGroup group;
     Image portraitImage;
     Text nameText;
+    Text titleText;
     CustomerData customer;
 
     public void Build(Transform parent)
@@ -20,14 +21,29 @@ public class CustomerView : MonoBehaviour
         RectTransform portraitArea = UIBuilder.CreatePanel(root, "PortraitArea", Color.clear, new Vector2(0.05f, 0.42f), new Vector2(0.40f, 0.91f));
         portraitImage = UIBuilder.CreateImage(portraitArea, "Portrait", null, Color.white);
 
-        RectTransform plate = UIBuilder.CreatePanel(root, "CustomerName", UIColors.Panel, new Vector2(0.08f, 0.33f), new Vector2(0.37f, 0.42f));
+        // ป้ายชื่อ: ชื่อ (บน ตัวทอง) + ฉายา (ล่าง) แยกเป็น 2 ข้อความ แต่ละอันย่อขนาดเองให้พอดีกรอบ
+        RectTransform plate = UIBuilder.CreatePanel(root, "CustomerName", UIColors.Panel, new Vector2(0.07f, 0.315f), new Vector2(0.38f, 0.425f));
         UIBuilder.StylePanel(plate.GetComponent<Image>());
-        nameText = UIBuilder.CreateText(plate, "", 32, Color.white, TextAnchor.MiddleCenter);
-        nameText.rectTransform.offsetMin = new Vector2(30, 8);
-        nameText.rectTransform.offsetMax = new Vector2(-30, -8);
-        UIBuilder.AddTextOutline(nameText);
+
+        nameText = UIBuilder.CreateText(plate, "", 34, UIColors.Highlight, TextAnchor.MiddleCenter);
+        nameText.fontStyle = FontStyle.Bold;
+        PlaceInPlate(nameText, 0.48f, 1f);
+
+        titleText = UIBuilder.CreateText(plate, "", 24, Color.white, TextAnchor.MiddleCenter);
+        PlaceInPlate(titleText, 0f, 0.52f);
 
         Hide();
+    }
+
+    // วางข้อความเป็นแถบแนวนอนในป้ายชื่อ (yMin-yMax เป็นสัดส่วนความสูง) เว้นขอบไม่ให้ทับกรอบ
+    static void PlaceInPlate(Text text, float yMin, float yMax)
+    {
+        RectTransform rect = text.rectTransform;
+        rect.anchorMin = new Vector2(0f, yMin);
+        rect.anchorMax = new Vector2(1f, yMax);
+        rect.offsetMin = new Vector2(36, yMin == 0f ? 14 : 0);
+        rect.offsetMax = new Vector2(-36, yMax == 1f ? -12 : 0);
+        UIBuilder.AddTextOutline(text);
     }
 
     // ใส่รูปและชื่อของลูกค้า (ยังมองไม่เห็นจนกว่าจะ FadeIn)
@@ -41,7 +57,8 @@ public class CustomerView : MonoBehaviour
         Sprite sprite = situation.portrait != null ? situation.portrait : customer.portrait;
         UIBuilder.SetSprite(portraitImage, sprite, customer.placeholderColor);
 
-        nameText.text = "<b>" + customer.customerName + "</b>\n<size=24>" + customer.title + "</size>";
+        nameText.text = customer.customerName;
+        titleText.text = customer.title;
     }
 
     // ลูกค้าค่อย ๆ ปรากฏ
