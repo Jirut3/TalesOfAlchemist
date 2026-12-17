@@ -1,12 +1,62 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-// ฟังก์ชันช่วยสร้าง UI ด้วยโค้ด (แผง ข้อความ ปุ่ม)
+// ฟังก์ชันช่วยสร้าง UI ด้วยโค้ด (Canvas แผง ข้อความ ปุ่ม)
 public static class UIBuilder
 {
     // ฟอนต์ที่ใช้กับข้อความทั้งหมด ต้องตั้งค่าก่อนเรียกฟังก์ชันอื่น
     public static Font font;
+
+    // สร้าง Canvas ขนาดอ้างอิง 1920x1080 พร้อม EventSystem ให้ปุ่มรับการคลิกได้
+    public static Transform CreateCanvas()
+    {
+        GameObject canvasObject = new GameObject("Canvas", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        canvasObject.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+
+        CanvasScaler scaler = canvasObject.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        // โปรเจกต์นี้ใช้ Input System แบบใหม่ จึงใช้ InputSystemUIInputModule
+        if (Object.FindAnyObjectByType<EventSystem>() == null)
+        {
+            GameObject eventSystem = new GameObject("EventSystem", typeof(EventSystem));
+            eventSystem.AddComponent<InputSystemUIInputModule>().AssignDefaultActions();
+        }
+
+        return canvasObject.transform;
+    }
+
+    // แผงที่เรียงปุ่มและข้อความจากบนลงล่างอัตโนมัติ
+    public static RectTransform CreateListPanel(Transform parent, string name, Color color, Vector2 anchorMin, Vector2 anchorMax)
+    {
+        RectTransform panel = CreatePanel(parent, name, color, anchorMin, anchorMax);
+
+        VerticalLayoutGroup layout = panel.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(20, 20, 20, 20);
+        layout.spacing = 15;
+        layout.childAlignment = TextAnchor.UpperCenter;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = false;
+
+        return panel;
+    }
+
+    // ลบทุกอย่างที่อยู่ข้างใน parent
+    public static void ClearChildren(Transform parent)
+    {
+        foreach (Transform child in parent)
+        {
+            child.gameObject.SetActive(false); // ซ่อนทันที เพราะ Destroy จะลบจริงตอนจบเฟรม
+            Object.Destroy(child.gameObject);
+        }
+    }
 
     // แผงสี่เหลี่ยมสีเดียว วางตามสัดส่วนของ parent (0 ถึง 1)
     public static RectTransform CreatePanel(Transform parent, string name, Color color, Vector2 anchorMin, Vector2 anchorMax)

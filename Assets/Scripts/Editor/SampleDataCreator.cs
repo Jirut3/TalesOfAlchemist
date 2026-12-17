@@ -2,13 +2,15 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// สร้างข้อมูลตัวอย่าง (วัตถุดิบ สูตรยา ลูกค้า) ลง Assets/Data/ อัตโนมัติ
+// สร้างข้อมูลตัวอย่างของ Prototype ลง Assets/Data/ อัตโนมัติ
+// วัตถุดิบ 6 ชนิด, สูตรยา 4 สูตร, ลูกค้า 2 คน (คนละ 2 สถานการณ์), GameConfig 1 ไฟล์
 // ถ้ามีไฟล์ชื่อเดิมอยู่แล้ว จะเขียนทับข้อมูลในไฟล์นั้นแทนการสร้างซ้ำ
 public static class SampleDataCreator
 {
     const string IngredientFolder = "Assets/Data/Ingredients";
     const string RecipeFolder = "Assets/Data/Recipes";
     const string CustomerFolder = "Assets/Data/Customers";
+    const string ConfigPath = "Assets/Data/GameConfig.asset";
 
     [MenuItem("Tools/Tales of Alchemist/Create Sample Data")]
     public static void CreateSampleData()
@@ -17,83 +19,272 @@ public static class SampleDataCreator
         CreateFolder("Assets/Data", "Recipes");
         CreateFolder("Assets/Data", "Customers");
 
-        // ---------- วัตถุดิบ 4 ชนิด ----------
-        // ตัวที่ถูกต้อง 2 ชนิด
-        IngredientData fireRoot = CreateIngredient("Ing_FireRoot",
-            "รากเพลิง",
-            "รากไม้จากเชิงภูเขาไฟ ปลุกความร้อนจากภายในร่างกาย ไล่ความหนาวที่ไฟธรรมดาไม่อาจไล่ได้",
-            new Color(0.9f, 0.35f, 0.15f));
+        // ---------- วัตถุดิบ 6 ชนิด ----------
+        IngredientData fireRoot = CreateIngredient("Ing_FireRoot", "รากเพลิง",
+            "รากไม้จากเชิงภูเขาไฟ กินแล้วร้อนวาบจากข้างใน ไล่ความหนาวได้แม้ผิงไฟแล้วไม่หาย",
+            new Color(0.90f, 0.35f, 0.15f));
 
-        IngredientData dawnFlower = CreateIngredient("Ing_DawnFlower",
-            "ดอกแสงอรุณ",
-            "ดอกไม้ที่บานเฉพาะยามรุ่งสาง กลีบเก็บแสงแรกของวันไว้ ใช้ชำระล้างคำสาปและมนตร์ดำ",
-            new Color(1f, 0.85f, 0.3f));
+        IngredientData dawnFlower = CreateIngredient("Ing_DawnFlower", "ดอกแสงอรุณ",
+            "ดอกไม้ที่บานแค่ตอนฟ้าสาง กลีบเก็บแสงแรกของวันไว้ ใช้ล้างคำสาปและไล่สิ่งชั่วร้าย",
+            new Color(1.00f, 0.85f, 0.30f));
 
-        // ตัวหลอก 2 ชนิด
-        IngredientData moonHerb = CreateIngredient("Ing_MoonHerb",
-            "หญ้าแสงจันทร์",
-            "หญ้าที่เติบโตใต้แสงจันทร์เต็มดวง ช่วยให้จิตใจสงบและหลับสนิท",
-            new Color(0.6f, 0.75f, 1f));
+        IngredientData moonHerb = CreateIngredient("Ing_MoonHerb", "หญ้าแสงจันทร์",
+            "หญ้าที่โตใต้แสงจันทร์เต็มดวง ช่วยให้ใจสงบ หลับสนิท",
+            new Color(0.60f, 0.75f, 1.00f));
 
-        IngredientData shadowShroom = CreateIngredient("Ing_ShadowShroom",
-            "เห็ดเงา",
-            "เห็ดจากถ้ำมืด ทำให้ร่างกายเย็นลงและชา นิยมใช้ลดไข้สูง",
-            new Color(0.45f, 0.25f, 0.6f));
+        IngredientData shadowShroom = CreateIngredient("Ing_ShadowShroom", "เห็ดเงา",
+            "เห็ดจากถ้ำลึก เนื้อเย็นจัด ช่วยดับร้อน ลดไข้ และลดอาการบวมอักเสบ",
+            new Color(0.45f, 0.25f, 0.60f));
 
-        // ---------- สูตรยา 1 สูตร ----------
-        RecipeData frostCure = LoadOrCreate<RecipeData>(RecipeFolder + "/Rec_FrostCurseCure.asset");
-        frostCure.potionName = "ยาสลายคำสาปเหมันต์";
-        frostCure.ingredients = new List<IngredientData> { fireRoot, dawnFlower };
-        frostCure.effectDescription = "คืนความอบอุ่นสู่ร่างกาย และสลายคำสาปน้ำแข็งที่เกาะกินผู้ถูกสาป";
-        EditorUtility.SetDirty(frostCure);
+        IngredientData silverSap = CreateIngredient("Ing_SilverSap", "ยางไม้เงิน",
+            "ยางเหนียวสีเงินจากต้นไม้เก่าแก่กลางป่า ทาแล้วแผลปิดเร็ว เลือดหยุดไหล",
+            new Color(0.80f, 0.82f, 0.86f));
 
-        // ---------- ลูกค้า 1 คน ----------
-        CustomerData lia = LoadOrCreate<CustomerData>(CustomerFolder + "/Cus_01_Lia.asset");
-        lia.customerName = "ลีอา นักล่าแห่งเทือกเขาเหนือ";
-        lia.introLines = new List<string>
+        IngredientData lotusDew = CreateIngredient("Ing_LotusDew", "น้ำค้างใบบัว",
+            "น้ำค้างที่เก็บจากใบบัวตอนเช้ามืด ชุ่มคอ ช่วยให้คอที่แห้งแสบกลับมาชุ่มชื้น",
+            new Color(0.45f, 0.80f, 0.70f));
+
+        // ---------- สูตรยา 4 สูตร ----------
+        RecipeData frostCure = CreateRecipe("Rec_FrostCurseCure", "ยาสลายคำสาปเหมันต์",
+            "คืนความอุ่นให้ร่างกาย และล้างคำสาปน้ำแข็งให้หมดไป",
+            fireRoot, dawnFlower);
+
+        RecipeData sweetDream = CreateRecipe("Rec_SweetDream", "ยาหลับฝันดี",
+            "ไล่ฝันร้ายที่เกิดจากสิ่งชั่วร้าย ให้หลับสนิทยาวถึงเช้า",
+            moonHerb, dawnFlower);
+
+        RecipeData woundHealing = CreateRecipe("Rec_WoundHealing", "ยาสมานแผล",
+            "ปิดแผลให้สนิท และดับอาการบวมแดงร้อน",
+            silverSap, shadowShroom);
+
+        RecipeData voiceRestore = CreateRecipe("Rec_VoiceRestore", "ยาคืนเสียง",
+            "ทำให้คอชุ่มและอุ่นขึ้น เสียงกลับมาใสเหมือนเดิม",
+            lotusDew, fireRoot);
+
+        // ---------- ลูกค้า 2 คน คนละ 2 สถานการณ์ ----------
+        CustomerData lia = CreateLia(frostCure, woundHealing);
+        CustomerData bua = CreateBua(voiceRestore, sweetDream);
+
+        // ---------- GameConfig ----------
+        GameConfig config = LoadOrCreate<GameConfig>(ConfigPath);
+        config.shopName = "ร้านยาหม้อทองคำ";
+        config.customers = new List<CustomerData> { lia, bua };
+        // เรียงวัตถุดิบสลับกัน ไม่ให้ตัวที่อยู่สูตรเดียวกันติดกัน
+        config.ingredients = new List<IngredientData> { fireRoot, moonHerb, silverSap, dawnFlower, lotusDew, shadowShroom };
+        config.recipes = new List<RecipeData> { frostCure, sweetDream, woundHealing, voiceRestore };
+        config.ingredientsPerPotion = 2;
+        config.passScore = 10;
+
+        config.goodEndingTitle = "ร้านยาเลื่องชื่อ";
+        config.goodEndingLines = new List<string>
         {
-            "ท่านนักปรุงยา... ข้าเดินทางมาไกลจากเทือกเขาเหนือ",
-            "มือทั้งสองข้างของข้าเย็นเฉียบราวกับก้อนน้ำแข็ง จนจับธนูไม่ได้มาหลายวันแล้ว",
-            "ได้โปรดช่วยข้าด้วยเถิด"
+            "ข่าวเรื่องร้านยาของเราลือไปทั่วเมือง",
+            "เช้าวันรุ่งขึ้น ลูกค้ามาต่อคิวยาวถึงหน้าประตู",
+            "ดูท่าพรุ่งนี้จะยุ่งกว่าเดิมอีกแล้วสิ"
         };
-        lia.questions = new List<CustomerQuestion>
+        config.badEndingTitle = "ร้านเงียบเหงา";
+        config.badEndingLines = new List<string>
         {
-            new CustomerQuestion
-            {
-                question = "อาการหนาวเป็นอย่างไร ผิงไฟแล้วดีขึ้นไหม?",
-                answer = "ไม่เลย ต่อให้นั่งข้างกองไฟทั้งคืนก็ยังหนาว ความเย็นมันอยู่ข้างในตัวข้า ไม่ใช่ข้างนอก"
-            },
-            new CustomerQuestion
-            {
-                question = "ก่อนจะเป็นแบบนี้ ท่านไปเจออะไรมา?",
-                answer = "ข้าแตะผลึกสีครามในถ้ำร้าง แล้วได้ยินเสียงกระซิบเป็นภาษาโบราณ... ยายของข้าเคยบอกว่าคำสาปทั้งหลายกลัวแสงแรกของวัน"
-            },
-            new CustomerQuestion
-            {
-                question = "ช่วงนี้นอนหลับได้ดีไหม?",
-                answer = "หลับได้ตามปกติ เรื่องนอนไม่ใช่ปัญหาหรอก ข้าแค่อยากให้มือกลับมาอุ่นเหมือนเดิม"
-            }
+            "วันนี้ลูกค้าหลายคนกลับไปทั้งที่อาการยังไม่หาย",
+            "เริ่มมีคนพูดกันว่าร้านนี้ปรุงยาไม่ได้เรื่อง",
+            "พรุ่งนี้ต้องตั้งใจฟังลูกค้าให้มากกว่านี้"
         };
-        lia.correctRecipe = frostCure;
-        lia.correctPotionLines = new List<string>
-        {
-            "ความอุ่นไหลกลับมาที่ปลายนิ้วแล้ว!",
-            "ขอบคุณท่านมาก ข้าจะเล่าเรื่องร้านนี้ให้ทุกคนในหมู่บ้านฟัง"
-        };
-        lia.wrongPotionLines = new List<string>
-        {
-            "อืม... มือข้ายังเย็นเหมือนเดิม",
-            "บางทีข้าอาจต้องไปหาความช่วยเหลือที่อื่นแล้วล่ะ"
-        };
-        lia.scoreIfCorrect = 10;
-        EditorUtility.SetDirty(lia);
+        EditorUtility.SetDirty(config);
 
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 
-        Selection.activeObject = lia;
-        EditorGUIUtility.PingObject(lia);
-        Debug.Log("สร้างข้อมูลตัวอย่างเรียบร้อย: วัตถุดิบ 4, สูตรยา 1, ลูกค้า 1");
+        Selection.activeObject = config;
+        EditorGUIUtility.PingObject(config);
+        Debug.Log("สร้างข้อมูลตัวอย่างเรียบร้อย: วัตถุดิบ 6, สูตรยา 4, ลูกค้า 2, GameConfig 1");
+    }
+
+    // ลีอา นายพราน: มือเย็นเพราะคำสาป / แผลโดนหมาป่าข่วน
+    static CustomerData CreateLia(RecipeData frostCure, RecipeData woundHealing)
+    {
+        CustomerData lia = LoadOrCreate<CustomerData>(CustomerFolder + "/Cus_01_Lia.asset");
+        lia.customerName = "ลีอา";
+        lia.title = "นายพรานจากเขาเหนือ";
+        lia.placeholderColor = new Color(0.35f, 0.55f, 0.75f);
+        lia.scoreIfCorrect = 10;
+
+        CustomerSituation frost = new CustomerSituation
+        {
+            situationName = "มือเย็นเพราะคำสาป",
+            introLines = new List<string>
+            {
+                "สวัสดีค่ะ ที่นี่ร้านยาใช่ไหมคะ",
+                "ฉันลงมาจากเขาทางเหนือ มือสองข้างเย็นเฉียบมาหลายวันแล้ว",
+                "จับคันธนูยังแทบไม่ไหวเลยค่ะ ช่วยดูให้หน่อยนะคะ"
+            },
+            questions = new List<CustomerQuestion>
+            {
+                new CustomerQuestion
+                {
+                    question = "ลองผิงไฟดูหรือยัง ดีขึ้นบ้างไหม",
+                    answer = "ลองแล้วค่ะ นั่งข้างกองไฟทั้งคืนก็ไม่หาย มันเหมือนเย็นมาจากข้างในเลย"
+                },
+                new CustomerQuestion
+                {
+                    question = "ก่อนจะเป็นแบบนี้ ไปเจออะไรมา",
+                    answer = "ฉันไปจับก้อนผลึกสีฟ้าในถ้ำร้างค่ะ แล้วได้ยินเสียงกระซิบแปลก ๆ ยายเคยบอกว่าคำสาปมันกลัวแสงตอนเช้า"
+                },
+                new CustomerQuestion
+                {
+                    question = "เจ็บคอ หรือนอนไม่หลับด้วยไหม",
+                    answer = "ไม่เลยค่ะ เสียงก็ปกติ นอนก็หลับ มีแค่มือเย็นอย่างเดียว"
+                }
+            },
+            correctRecipe = frostCure,
+            correctPotionLines = new List<string>
+            {
+                "มือเริ่มอุ่นแล้ว! ขยับนิ้วได้แล้วค่ะ",
+                "ขอบคุณมากนะคะ กลับไปจะบอกคนในหมู่บ้านว่าร้านนี้เก่งมาก"
+            },
+            wrongPotionLines = new List<string>
+            {
+                "เอ๊ะ... มือยังเย็นอยู่เลยค่ะ",
+                "สงสัยต้องลองไปหาร้านอื่นแล้วล่ะ"
+            }
+        };
+
+        CustomerSituation wound = new CustomerSituation
+        {
+            situationName = "แผลโดนหมาป่าข่วน",
+            introLines = new List<string>
+            {
+                "สวัสดีค่ะ ขอโทษที่มาสภาพนี้นะคะ",
+                "เมื่อวานโดนหมาป่าข่วนแขนตอนออกล่า แผลยังไม่ยอมปิดเลยค่ะ",
+                "ตอนนี้แขนบวมแดง ร้อนผ่าวไปหมด"
+            },
+            questions = new List<CustomerQuestion>
+            {
+                new CustomerQuestion
+                {
+                    question = "ล้างแผลแล้วพันผ้าไว้หรือยัง",
+                    answer = "พันแล้วค่ะ แต่เลือดก็ยังซึมออกมาเรื่อย ๆ แผลไม่ยอมปิดสักที"
+                },
+                new CustomerQuestion
+                {
+                    question = "รอบ ๆ แผลเป็นยังไงบ้าง",
+                    answer = "บวมแดง จับแล้วร้อนจี๋เลยค่ะ ตอนนี้ตัวก็เริ่มรุม ๆ แล้ว"
+                },
+                new CustomerQuestion
+                {
+                    question = "หมาป่าตัวนั้นดูแปลก ๆ ไหม เหมือนโดนคำสาปหรือเปล่า",
+                    answer = "ไม่หรอกค่ะ หมาป่าธรรมดานี่แหละ ตัวผอม ๆ คงหิวจัด"
+                }
+            },
+            correctRecipe = woundHealing,
+            correctPotionLines = new List<string>
+            {
+                "แผลปิดแล้ว! ความร้อนก็หายไปด้วย",
+                "พรุ่งนี้กลับไปล่าได้แล้วค่ะ ขอบคุณมากนะคะ"
+            },
+            wrongPotionLines = new List<string>
+            {
+                "แผลยังแสบอยู่เลยค่ะ...",
+                "เดี๋ยวฉันลองไปหาหมอในเมืองดูก่อนนะคะ"
+            }
+        };
+
+        lia.situations = new List<CustomerSituation> { frost, wound };
+        EditorUtility.SetDirty(lia);
+        return lia;
+    }
+
+    // ป้าบัว แม่ค้าขนม: เสียงแหบ / ฝันร้าย
+    static CustomerData CreateBua(RecipeData voiceRestore, RecipeData sweetDream)
+    {
+        CustomerData bua = LoadOrCreate<CustomerData>(CustomerFolder + "/Cus_02_Bua.asset");
+        bua.customerName = "ป้าบัว";
+        bua.title = "แม่ค้าขนมในตลาด";
+        bua.placeholderColor = new Color(0.85f, 0.55f, 0.60f);
+        bua.scoreIfCorrect = 10;
+
+        CustomerSituation voice = new CustomerSituation
+        {
+            situationName = "เสียงแหบ",
+            introLines = new List<string>
+            {
+                "สวัสดีจ้ะหลาน ป้าขายขนมอยู่ในตลาดนี่เอง",
+                "ช่วงนี้ตะโกนเรียกลูกค้าทั้งวัน เสียงเลยแทบไม่เหลือ",
+                "ไม่มีเสียงก็ขายของไม่ได้ ช่วยป้าหน่อยนะ"
+            },
+            questions = new List<CustomerQuestion>
+            {
+                new CustomerQuestion
+                {
+                    question = "คอเป็นยังไงบ้าง",
+                    answer = "แห้งผากเลยจ้ะ กลืนน้ำลายทีก็แสบที เหมือนในคอไม่มีน้ำเลย"
+                },
+                new CustomerQuestion
+                {
+                    question = "อาการหนักช่วงไหน",
+                    answer = "ตอนเช้า ๆ นี่แหละ อากาศเย็น ๆ คอยิ่งตีบ ได้จิบอะไรอุ่น ๆ ถึงจะค่อยยังชั่ว"
+                },
+                new CustomerQuestion
+                {
+                    question = "มีไข้ หรือตัวร้อนด้วยไหม",
+                    answer = "ไม่มีจ้ะ ตัวไม่ร้อน กินได้ นอนหลับดี เป็นที่คออย่างเดียว"
+                }
+            },
+            correctRecipe = voiceRestore,
+            correctPotionLines = new List<string>
+            {
+                "อ้าว! เสียงกลับมาแล้ว!",
+                "ขอบใจนะหลาน พรุ่งนี้ป้าจะเอาขนมมาฝาก"
+            },
+            wrongPotionLines = new List<string>
+            {
+                "แค่ก ๆ... เสียงยังไม่มาเลยจ้ะ",
+                "ไม่เป็นไร ป้ากลับไปต้มน้ำขิงกินเองก่อนก็ได้"
+            }
+        };
+
+        CustomerSituation dream = new CustomerSituation
+        {
+            situationName = "ฝันร้าย",
+            introLines = new List<string>
+            {
+                "หลานจ๋า ช่วยป้าด้วยเถอะ",
+                "สามคืนแล้วที่ป้าฝันร้ายเรื่องเดิมซ้ำ ๆ สะดุ้งตื่นกลางดึกทุกคืน",
+                "กลางวันเลยง่วงจนนั่งสัปหงกคาแผงขนม"
+            },
+            questions = new List<CustomerQuestion>
+            {
+                new CustomerQuestion
+                {
+                    question = "ฝันเห็นอะไร",
+                    answer = "เห็นเงาดำ ๆ มายืนข้างเตียงจ้ะ เป็นตั้งแต่ป้าซื้อตุ๊กตาไม้เก่า ๆ จากพ่อค้าเร่มานั่นแหละ"
+                },
+                new CustomerQuestion
+                {
+                    question = "ตื่นแล้วหลับต่อได้ไหม",
+                    answer = "ไม่ได้เลยจ้ะ ใจเต้นตึกตัก นอนพลิกไปพลิกมาจนเช้า"
+                },
+                new CustomerQuestion
+                {
+                    question = "มีไข้ หรือเจ็บตรงไหนไหม",
+                    answer = "ไม่มีจ้ะ ร่างกายปกติดีทุกอย่าง มีแต่เรื่องนอนนี่แหละ"
+                }
+            },
+            correctRecipe = sweetDream,
+            correctPotionLines = new List<string>
+            {
+                "แค่ได้กลิ่นก็ใจสงบขึ้นเยอะเลย คืนนี้ป้าคงได้นอนเต็มอิ่ม",
+                "ขอบใจนะหลาน เดี๋ยวป้าจะเอาตุ๊กตานั่นไปทิ้งด้วย"
+            },
+            wrongPotionLines = new List<string>
+            {
+                "ไม่รู้สิ... ใจป้ายังไม่สงบเลยจ้ะ",
+                "คืนนี้คงต้องเปิดตะเกียงนอนอีกคืนแล้ว"
+            }
+        };
+
+        bua.situations = new List<CustomerSituation> { voice, dream };
+        EditorUtility.SetDirty(bua);
+        return bua;
     }
 
     static IngredientData CreateIngredient(string fileName, string displayName, string description, Color color)
@@ -104,6 +295,16 @@ public static class SampleDataCreator
         ingredient.color = color;
         EditorUtility.SetDirty(ingredient);
         return ingredient;
+    }
+
+    static RecipeData CreateRecipe(string fileName, string potionName, string effect, IngredientData first, IngredientData second)
+    {
+        RecipeData recipe = LoadOrCreate<RecipeData>(RecipeFolder + "/" + fileName + ".asset");
+        recipe.potionName = potionName;
+        recipe.effectDescription = effect;
+        recipe.ingredients = new List<IngredientData> { first, second };
+        EditorUtility.SetDirty(recipe);
+        return recipe;
     }
 
     // โหลดไฟล์เดิมถ้ามี ถ้าไม่มีให้สร้างใหม่

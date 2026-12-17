@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f982c3b1395d0a4b90382d16d457cc8, type: 3}
+  m_Name: Rec_WoundHealing
+  m_EditorClassIdentifier: Assembly-CSharp::RecipeData
+  potionName: "\u0E22\u0E32\u0E2A\u0E21\u0E32\u0E19\u0E41\u0E1C\u0E25"
+  potionIcon: {fileID: 0}
+  ingredients:
+  - {fileID: 11400000, guid: ac9d47a247750c94ca7e0c647c07d5ba, type: 2}
+  - {fileID: 11400000, guid: 35a7d234818c48240985d78d5bd8f247, type: 2}
+  effectDescription: "\u0E1B\u0E34\u0E14\u0E41\u0E1C\u0E25\u0E43\u0E2B\u0E49\u0E2A\u0E19\u0E34\u0E17
+    \u0E41\u0E25\u0E30\u0E14\u0E31\u0E1A\u0E2D\u0E32\u0E01\u0E32\u0E23\u0E1A\u0E27\u0E21\u0E41\u0E14\u0E07\u0E23\u0E49\u0E2D\u0E19"

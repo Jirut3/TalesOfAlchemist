@@ -349,7 +349,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1104396162}
-  - component: {fileID: 1104396161}
+  - component: {fileID: 1104396163}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -357,27 +357,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1104396161
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1104396160}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a3356f218e9c66641a1a9aaa9b94c753, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShopPrototype
-  customer: {fileID: 11400000, guid: 27c26425d2ef429479b0e9cd43bdb0c5, type: 2}
-  ingredients:
-  - {fileID: 11400000, guid: 90f2ba866e7e3af419fe531725f0e385, type: 2}
-  - {fileID: 11400000, guid: b6442fa6c1a7173419f5a76d6a6c4cdf, type: 2}
-  - {fileID: 11400000, guid: 83f0a099b5b111d4ea1f0d42e7a1c326, type: 2}
-  - {fileID: 11400000, guid: 35a7d234818c48240985d78d5bd8f247, type: 2}
-  ingredientsToSelect: 2
-  thaiFont: {fileID: 12800000, guid: 5a1bdd71d202a634baf38fced053a15e, type: 3}
-  customerColor: {r: 0.35, g: 0.55, b: 0.75, a: 1}
 --- !u!4 &1104396162
 Transform:
   m_ObjectHideFlags: 0
@@ -393,6 +372,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1104396163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1104396160}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd39288be7ca137478fc007de4ac70b1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  config: {fileID: 11400000, guid: 9ab64f9633aabb44eb61e210d01d1471, type: 2}
+  thaiFont: {fileID: 12800000, guid: 5a1bdd71d202a634baf38fced053a15e, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
