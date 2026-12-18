@@ -15,3 +15,23 @@ SFX_UIClick - เสียงกดปุ่มในหน้าMain Menu ใ�
 เสียงไฟในเตา (บรรยากาศ)	fireplace crackle loop	AMB_Fire
 เพลงพื้นหลังในร้าน (วนซ้ำ)	cozy fantasy shop music loop	BGM_Shop
 กดไปบทพูดถัดไป	dialogue blip	SFX_Dialogue
+
+
+
+
+SFX_Click - กดปุ่มหลัก
+SFX_UIClick - เสียงกดปุ่มในหน้าMain Menu 
+SFX_DoorBell - ลูกค้าเข้าร้าน 
+SFX_Select - เลือกวัตถุดิบ
+SFX_Brewing - ใส่วัตถุดิบลงหม้อ / กำลังต้ม
+SFX_Success - ปรุงสำเร็จ
+SFX_Fail - ปรุงล้มเหลว (ยาสีขุ่น)
+SFX_Deliver - ส่งยาให้ลูกค้าเปิดดื่ม
+SFX_Coin - ได้คะแนน
+SFX_Wrong - ลูกค้าผิดหวัง
+BGM_Menu - เพลงหน้าเมนู BGM_HappyEnd - เปิดตอนที่เป็นฉากจบดี
+BGM_BadEnd - เปิดตอนฉากจบร้าย
+
+เสียงไฟในเตา (บรรยากาศ)	fireplace crackle loop	AMB_Fire
+BGM_Shop - เพลงพื้นหลังในร้าน (วนซ้ำ)
+SFX_Dialogue - กดไปบทพูดถัดไป
