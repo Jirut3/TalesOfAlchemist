@@ -65,7 +65,7 @@
 powershell -ExecutionPolicy Bypass -File Tools/ArtCutter/cut_sheets.ps1
 
 # Check that all scripts compile without opening Unity (Unity only recompiles when its window is focused)
-U="D:/Unity/6000.3.31f1/Editor/Data"; REFS=""; for f in "$U"/Managed/UnityEngine/*.dll Library/ScriptAssemblies/UnityEngine.UI.dll Library/ScriptAssemblies/Unity.InputSystem.dll "$U"/NetStandard/ref/2.1.0/netstandard.dll; do REFS="$REFS -r:\"$f\""; done
+U="F:/Unity/6000.3.31f1/Editor/Data"; REFS=""; for f in "$U"/Managed/UnityEngine/*.dll Library/ScriptAssemblies/UnityEngine.UI.dll Library/ScriptAssemblies/Unity.InputSystem.dll "$U"/NetStandard/ref/2.1.0/netstandard.dll; do REFS="$REFS -r:\"$f\""; done
 eval "\"$U/NetCoreRuntime/dotnet.exe\" \"$U/DotNetSdkRoslyn/csc.dll\" -nologo -noconfig -nostdlib -t:library -out:/tmp/check.dll $REFS $(find Assets/Scripts -name '*.cs' | sed 's/.*/"&"/' | tr '\n' ' ')" | grep error
 ```
 
@@ -73,10 +73,10 @@ The project can only be open in one Unity instance at a time, so close the Edito
 
 ```bash
 # Run EditMode tests (use -testPlatform PlayMode for play mode tests)
-"D:/Unity/6000.3.31f1/Editor/Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile -
+"F:/Unity/6000.3.31f1/Editor/Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml -logFile -
 
 # Run a single test or fixture
-"D:/Unity/6000.3.31f1/Editor/Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testFilter "Namespace.FixtureName.TestName" -logFile -
+"F:/Unity/6000.3.31f1/Editor/Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testFilter "Namespace.FixtureName.TestName" -logFile -
 ```
 
 Unity Test Framework is installed, but there are no tests yet. Test code needs its own `.asmdef` that references `UnityEngine.TestRunner` and `UnityEditor.TestRunner`. To test gameplay code, that code must also be in an asmdef the test assembly can reference.
